@@ -1,7 +1,9 @@
 export const NAV_LINKS = [
     {to: '/app', label: 'Сегодня', icon: 'today'},
+    {to: '/app/calendar', label: 'Календарь', icon: 'today'},
     {to: '/app/orders', label: 'Заказы', icon: 'orders'},
     {to: '/app/clients', label: 'Клиенты', icon: 'clients'},
+    {to: '/app/cars', label: 'Авто', icon: 'orders'},
     {to: '/app/money', label: 'Деньги', icon: 'money'},
     {to: '/app/estimate', label: 'Смета', icon: 'estimate'},
     {to: '/app/settings', label: 'Настройки', icon: 'settings'},
@@ -14,9 +16,17 @@ export const PAGE_META: Record<string, {title: string; lead: string}> = {
         title: 'Сегодня',
         lead: 'Что открыто и куда смотреть в первую очередь',
     },
+    '/app/calendar': {
+        title: 'Календарь',
+        lead: 'Мастера, боксы и окна без двойной записи',
+    },
     '/app/orders': {
         title: 'Заказы',
         lead: 'Доска статусов — от заявки до выдачи',
+    },
+    '/app/cars': {
+        title: 'Автомобили',
+        lead: 'Паспорт машины отдельно от клиента',
     },
     '/app/clients': {
         title: 'Клиенты',
@@ -33,5 +43,9 @@ export const PAGE_META: Record<string, {title: string; lead: string}> = {
     '/app/settings': {
         title: 'Настройки',
         lead: 'Мастерская, ссылки и данные',
+    },
+    '/app/account': {
+        title: 'Сервер',
+        lead: 'Вход сотрудников и общая база мастерской',
     },
 }

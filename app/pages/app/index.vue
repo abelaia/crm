@@ -1,13 +1,37 @@
 <script setup lang="ts">
 import {formatDay, formatMoney} from '~/utils/format'
 import {JOB_STATUS_LABELS} from '@/constants/jobs'
+import {parseVoiceDraft, resolveClientHint} from '@/utils/voiceDraft'
 
 const store = useWorkspaceStore()
 const settings = useSettingsStore()
 const ui = useUiStore()
+
 const lateOnly = ref(false)
 const jobs = computed(() => lateOnly.value ? store.overdueJobs : store.priorityJobs)
 const period = {week: '7 дней', month: 'Месяц', all: 'Всё время'}
+const voice = ref('')
+const voiceNote = ref('')
+
+function applyVoice() {
+    const draft = parseVoiceDraft(voice.value)
+    const {matches, needsChoice} = resolveClientHint(store.clients, draft.clientHint.replace(/я$/, 'й').replace(/а$/, ''))
+    if (needsChoice) {
+        voiceNote.value = 'Несколько клиентов с таким именем — выберите вручную. Платёж сам не проводится.'
+        ui.openJob(null, {title: draft.title, amount: draft.amount, due: draft.due})
+        return
+    }
+    voiceNote.value = draft.needsConfirmPayment
+        ? `Черновик: ${draft.title}, ${draft.due}. Предоплату ${draft.prepay} ₽ запишите в кассе сами.`
+        : `Черновик: ${draft.title}`
+    ui.openJob(null, {
+        title: draft.title,
+        amount: draft.amount,
+        due: draft.due,
+        clientId: matches[0]?.id,
+        materials: draft.vehicleHint,
+    })
+}
 </script>
 
 <template>
@@ -34,6 +58,11 @@ const period = {week: '7 дней', month: 'Месяц', all: 'Всё время
             <button @click="ui.openMoney()"><Glyph name="money" />Записать операцию</button>
             <NuxtLink to="/app/estimate"><Glyph name="estimate" />Составить смету</NuxtLink>
         </div>
+        <form class="shortcuts" style="align-items: stretch" @submit.prevent="applyVoice">
+            <input v-model="voice" class="ui-field__control" placeholder="Запиши Андрея на пятницу к десяти…">
+            <UiButton type="submit">Разобрать фразу</UiButton>
+            <p v-if="voiceNote" style="grid-column: 1 / -1">{{ voiceNote }}</p>
+        </form>
         <HowTo />
         <p v-if="settings.guideDismissed" class="today-hint">
             <button type="button" @click="settings.showGuide()">Как пользоваться</button>

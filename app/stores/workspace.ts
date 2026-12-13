@@ -2,7 +2,11 @@ import type {JobStatus} from '@/constants/jobs'
 import {parseStoredWorkspace, parseWorkspaceBackup} from '@/utils/backup'
 import {compareIso, inMoneyPeriod, isOverdue} from '@/utils/dates'
 import {createId, shiftIso, todayIso} from '@/utils/id'
+import type {ProcessKind} from '@/constants/process'
+import {statusFromStage} from '@/constants/process'
 import type {EstimateSnapshot} from '@/utils/estimateMath'
+import type {JobCosts} from '@/utils/profit'
+import {emptyCosts} from '@/utils/profit'
 import {jobDebt as calcDebt, jobOverpay as calcOverpay, paidTowardJob, paymentFitsJob} from '@/utils/settlement'
 import {clampAmount, isSafeId, parseIsoDate, sanitizePhone, sanitizeText} from '@/utils/sanitize'
 import {JOB_STATUSES} from '@/constants/jobs'
@@ -27,6 +31,11 @@ export interface Job {
     materials: string
     createdAt: string
     estimate?: EstimateSnapshot | null
+    vehicleId?: string | null
+    processKind?: ProcessKind
+    stage?: string
+    version?: number
+    costs?: JobCosts
 }
 
 export interface MoneyRow {
@@ -400,6 +409,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             job.due = due
             job.materials = materials
             if (input.estimate !== undefined) job.estimate = input.estimate
+            if (input.vehicleId !== undefined) job.vehicleId = input.vehicleId
+            if (input.processKind) job.processKind = input.processKind
+            if (input.stage) {
+                job.stage = input.stage
+                job.status = statusFromStage(input.stage)
+            }
+            job.version = (job.version || 1) + 1
+            if (input.costs) job.costs = input.costs
             return job
         }
 
@@ -414,6 +431,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             materials,
             createdAt: parseIsoDate(input.createdAt) || todayIso(),
             estimate: input.estimate ?? null,
+            vehicleId: input.vehicleId ?? null,
+            processKind: input.processKind || 'universal',
+            stage: input.stage || 'Заявка',
+            version: 1,
+            costs: input.costs || emptyCosts(),
         }
         jobs.value.unshift(job)
         return job

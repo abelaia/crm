@@ -8,17 +8,22 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:up": "docker compose up -d postgres"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@nuxt/fonts": "^1.2.2",
     "@pinia/nuxt": "^1.0.3",
+    "drizzle-orm": "^0.45.4",
     "nuxt": "^4.7.1",
     "pinia": "^4.1.0",
+    "postgres": "^4.3.0",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3"
   },
   "devDependencies": {
+    "drizzle-kit": "^0.31.11",
     "sass": "^1.109.0",
     "vitest": "^5.1.2"
   }

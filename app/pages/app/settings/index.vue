@@ -120,6 +120,14 @@ function addLink() {
         </section>
 
         <section class="settings-page__card">
+            <h2 class="settings-page__title">Сотрудники и сервер</h2>
+            <p class="settings-page__lead">
+                Вход создаёт мастерскую на сервере (PGlite на этом компьютере или Postgres по DATABASE_URL). Демо и живой кабинет в браузере не смешиваются автоматически.
+            </p>
+            <NuxtLink to="/app/account" class="page-detail__back">Открыть вход</NuxtLink>
+        </section>
+
+        <section class="settings-page__card">
             <h2 class="settings-page__title">Кабинет</h2>
             <p class="settings-page__lead">
                 <template v-if="settings.workspaceMode === 'demo'">

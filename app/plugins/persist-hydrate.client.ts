@@ -4,5 +4,9 @@ export default defineNuxtPlugin({
     setup() {
         useSettingsStore().hydrateFromStorage()
         useWorkspaceStore().hydrateFromStorage()
+        useFleetStore().hydrate()
+        useScheduleStore().hydrate()
+        useShareStore().hydrate()
+        useSessionStore().refresh()
     },
 })

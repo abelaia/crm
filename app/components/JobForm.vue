@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {JOB_STATUSES, type JobStatus} from '@/constants/jobs'
+import {PROCESS_KINDS, type ProcessKind} from '@/constants/process'
 import {todayIso} from '@/utils/id'
 import type {Job} from '~/stores/workspace'
 
@@ -14,8 +15,11 @@ const emit = defineEmits<{
 }>()
 
 const store = useWorkspaceStore()
+const fleet = useFleetStore()
 const title = ref(props.job?.title || props.prefill?.title || '')
 const clientId = ref(props.job?.clientId || props.prefill?.clientId || store.clients[0]?.id || '')
+const vehicleId = ref(props.job?.vehicleId || props.prefill?.vehicleId || '')
+const processKind = ref<ProcessKind>(props.job?.processKind || props.prefill?.processKind || 'universal')
 const status = ref<JobStatus>(props.job?.status || props.prefill?.status || 'new')
 const amount = ref(String(props.job?.amount ?? props.prefill?.amount ?? ''))
 const due = ref(props.job?.due || props.prefill?.due || todayIso())
@@ -37,6 +41,8 @@ function submit() {
         due: due.value,
         materials: materials.value,
         estimate: props.job?.id ? undefined : props.prefill?.estimate,
+        vehicleId: vehicleId.value || null,
+        processKind: processKind.value,
     })
     if (!saved) {
         error.value = 'Укажите название и клиента'
@@ -57,6 +63,19 @@ function submit() {
                 <option v-for="client in store.clients" :key="client.id" :value="client.id">
                     {{ client.name }}
                 </option>
+            </select>
+        </UiField>
+        <UiField label="Автомобиль" hint="Можно оставить пустым — руль, мебель, разовый объект">
+            <select v-model="vehicleId" class="ui-field__control">
+                <option value="">Без машины</option>
+                <option v-for="car in fleet.vehiclesForClient(clientId)" :key="car.id" :value="car.id">
+                    {{ car.make }} {{ car.model }} {{ car.plate }}
+                </option>
+            </select>
+        </UiField>
+        <UiField label="Направление">
+            <select v-model="processKind" class="ui-field__control">
+                <option v-for="item in PROCESS_KINDS" :key="item.value" :value="item.value">{{ item.label }}</option>
             </select>
         </UiField>
         <UiField label="Статус">
