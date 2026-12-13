@@ -50,6 +50,12 @@ async function remove() {
             <p class="page-detail__lead">{{ client.note || 'Без заметок' }}</p>
             <div class="page-detail__meta">
                 <span>{{ client.phone || 'Телефон не указан' }}</span>
+                <button
+                    v-if="client.phone"
+                    type="button"
+                    class="page-detail__back"
+                    @click="navigator.clipboard.writeText(client.phone)"
+                >Копировать телефон</button>
                 <span>Заказов: {{ stats.jobsCount }}</span>
                 <span>Открытых: {{ stats.openCount }}</span>
                 <span>Получено: {{ formatMoney(stats.paidIn) }}</span>

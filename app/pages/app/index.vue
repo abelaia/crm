@@ -63,6 +63,14 @@ function applyVoice() {
             <UiButton type="submit">Разобрать фразу</UiButton>
             <p v-if="voiceNote" style="grid-column: 1 / -1">{{ voiceNote }}</p>
         </form>
+        <p v-if="usePrefsStore().state.recents.length" class="today-hint">
+            Недавние:
+            <NuxtLink
+                v-for="item in usePrefsStore().state.recents.slice(0, 5)"
+                :key="item.id"
+                :to="item.kind === 'job' ? `/app/orders/${item.id}` : item.kind === 'car' ? `/app/cars/${item.id}` : `/app/clients/${item.id}`"
+            >{{ item.title }}</NuxtLink>
+        </p>
         <HowTo />
         <p v-if="settings.guideDismissed" class="today-hint">
             <button type="button" @click="settings.showGuide()">Как пользоваться</button>

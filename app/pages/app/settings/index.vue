@@ -6,6 +6,7 @@ const settings = useSettingsStore()
 const store = useWorkspaceStore()
 const ui = useUiStore()
 const toast = useToastStore()
+const prefs = usePrefsStore()
 
 const shopName = ref(settings.shopName)
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -142,6 +143,18 @@ function addLink() {
                 <UiButton variant="ghost" @click="loadExample">Загрузить пример</UiButton>
                 <UiButton variant="ghost" @click="settings.showGuide()">Показать подсказку</UiButton>
             </div>
+        </section>
+
+        <section class="settings-page__card">
+            <h2 class="settings-page__title">GigaChat и экраны</h2>
+            <p class="settings-page__lead">
+                Ключ Authorization Key из studio.sber.ru кладётся в файл .env как GIGACHAT_AUTH_KEY (уже Base64). В браузер он не попадает.
+                <NuxtLink to="/app/assistant">Открыть помощника</NuxtLink>,
+                <NuxtLink to="/floor">телевизор цеха</NuxtLink>.
+            </p>
+            <UiField label="Пин выхода из показа клиенту">
+                <input v-model="prefs.state.showPin" class="ui-field__control" type="password" inputmode="numeric">
+            </UiField>
         </section>
 
         <section class="settings-page__card">

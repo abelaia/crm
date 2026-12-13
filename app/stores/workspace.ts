@@ -510,6 +510,19 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         money.value = money.value.filter(m => m.id !== id)
     }
 
+    function correctMoney(id: string) {
+        const row = money.value.find(item => item.id === id)
+        if (!row) return null
+        return saveMoney({
+            label: `Корректировка: ${row.label}`,
+            kind: row.kind === 'in' ? 'out' : 'in',
+            amount: row.amount,
+            at: todayIso(),
+            jobId: row.jobId,
+            clientId: row.clientId,
+        })
+    }
+
     const isEmpty = computed(() =>
         !clients.value.length && !jobs.value.length && !money.value.length,
     )
@@ -596,6 +609,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         removeJob,
         saveMoney,
         removeMoney,
+        correctMoney,
         isEmpty,
         resetDemo,
         startLive,

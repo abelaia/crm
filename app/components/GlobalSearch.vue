@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
 const store = useWorkspaceStore()
+const fleet = useFleetStore()
 const ui = useUiStore()
 const router = useRouter()
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -64,14 +65,27 @@ function go(path: string) {
                             :key="job.id"
                             type="button"
                             class="global-search__item"
-                            @click="go(`/app/orders/${job.id}`)"
+                            @click="ui.peekJobId = job.id; close()"
                         >
                             <p class="global-search__title">{{ job.title }}</p>
                             <p class="global-search__meta">{{ job.clientName }}</p>
                         </button>
                     </div>
+                    <div v-if="fleet.searchVehicles(store.globalQuery).length" class="global-search__group">
+                        <p class="global-search__label">Авто</p>
+                        <button
+                            v-for="car in fleet.searchVehicles(store.globalQuery).slice(0, 6)"
+                            :key="car.id"
+                            type="button"
+                            class="global-search__item"
+                            @click="go(`/app/cars/${car.id}`)"
+                        >
+                            <p class="global-search__title">{{ car.make }} {{ car.model }} {{ car.plate }}</p>
+                            <p class="global-search__meta">{{ car.vin || 'без VIN' }}</p>
+                        </button>
+                    </div>
                     <p
-                        v-if="!results.clients.length && !results.jobs.length"
+                        v-if="!results.clients.length && !results.jobs.length && !fleet.searchVehicles(store.globalQuery).length"
                         class="global-search__empty"
                     >
                         Ничего не нашли

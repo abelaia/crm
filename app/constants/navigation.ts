@@ -69,4 +69,8 @@ export const PAGE_META: Record<string, {title: string; lead: string}> = {
         title: 'Примерка',
         lead: 'Цвет и строчка на одном сиденье',
     },
+    '/app/assistant': {
+        title: 'GigaChat',
+        lead: 'Черновики без самостоятельных платежей',
+    },
 }

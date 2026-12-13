@@ -5,6 +5,11 @@ export default defineNuxtConfig({
     compatibilityDate: '2025-07-15',
     devtools: {enabled: !isProd},
 
+    runtimeConfig: {
+        gigachatAuthKey: process.env.GIGACHAT_AUTH_KEY || '',
+        gigachatScope: process.env.GIGACHAT_SCOPE || 'GIGACHAT_API_PERS',
+    },
+
     modules: [
         '@pinia/nuxt',
     ],

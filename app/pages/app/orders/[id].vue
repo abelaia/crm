@@ -16,6 +16,10 @@ const debt = computed(() => (job.value ? store.jobDebt(job.value.id) : 0))
 const overpay = computed(() => (job.value ? store.jobOverpay(job.value.id) : 0))
 const money = computed(() => (job.value ? store.moneyForJob(job.value.id) : []))
 const fleet = useFleetStore()
+const prefs = usePrefsStore()
+watch(job, (value) => {
+    if (value) prefs.remember('job', value.id, value.title)
+}, {immediate: true})
 const car = computed(() => job.value?.vehicleId ? fleet.getVehicle(job.value.vehicleId) : null)
 
 function onStatus(event: Event) {
@@ -51,6 +55,8 @@ function printJob() {
                 <UiButton variant="ghost" @click="printJob">Печать</UiButton>
                 <UiButton variant="ghost" @click="ui.openJob(job)">Редактировать</UiButton>
                 <UiButton variant="quiet" @click="ui.openMoney(null, job.id)">Записать оплату</UiButton>
+                <UiButton variant="ghost" @click="prefs.pin(job.id)">Закрепить</UiButton>
+                <NuxtLink class="page-detail__back" :to="`/show/${job.id}`">Показ клиенту</NuxtLink>
                 <UiButton variant="ghost" @click="remove">Удалить</UiButton>
             </div>
         </div>

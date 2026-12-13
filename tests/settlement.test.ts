@@ -35,6 +35,14 @@ describe('0.1 receivable after job is done', () => {
         expect(paymentFitsJob(100_000, 100_000, 5_000)).toBe(false)
     })
 
+    it('storno labelled correction reduces paid amount', () => {
+        const rows = [
+            ...money,
+            {id: 'm4', jobId: 'j1', kind: 'out' as const, amount: 10_000, label: 'Корректировка: аванс'},
+        ]
+        expect(paidTowardJob(rows, 'j1')).toBe(30_000)
+    })
+
     it('blocks extra 5 000 after the job is fully paid', () => {
         expect(paymentFitsJob(100_000, 100_000, 5_000)).toBe(false)
         expect(paymentFitsJob(100_000, 40_000, 60_000)).toBe(true)

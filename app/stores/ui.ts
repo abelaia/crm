@@ -17,6 +17,7 @@ export const useUiStore = defineStore('ui', () => {
     const jobPrefill = ref<Partial<Job> | null>(null)
     const moneyJobId = ref<string | null>(null)
     const searchOpen = ref(false)
+    const peekJobId = ref<string | null>(null)
 
     const confirm = ref<ConfirmPayload | null>(null)
     let confirmResolver: ((value: boolean) => void) | null = null
@@ -75,6 +76,7 @@ export const useUiStore = defineStore('ui', () => {
         jobPrefill,
         moneyJobId,
         searchOpen,
+        peekJobId,
         confirm,
         openClient,
         openJob,

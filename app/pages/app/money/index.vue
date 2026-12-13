@@ -22,16 +22,16 @@ const rows = computed(() => {
     return store.moneyInPeriod
 })
 
-async function removeRow(id: string) {
+async function correctRow(id: string) {
     const ok = await ui.askConfirm({
-        title: 'Удалить запись',
-        message: 'Операция исчезнет из ленты и расчётов.',
-        confirmLabel: 'Удалить',
+        title: 'Сторнировать запись',
+        message: 'Проведённую сумму не удаляем: появится корректировка с историей.',
+        confirmLabel: 'Сторнировать',
         danger: true,
     })
     if (!ok) return
-    store.removeMoney(id)
-    toast.push('Запись удалена', 'neutral')
+    store.correctMoney(id)
+    toast.push('Корректировка записана', 'neutral')
 }
 </script>
 
@@ -113,10 +113,10 @@ async function removeRow(id: string) {
                     <button
                         type="button"
                         class="page-money__op-remove"
-                        aria-label="Удалить"
-                        @click="removeRow(row.id)"
+                        aria-label="Сторнировать"
+                        @click="correctRow(row.id)"
                     >
-                        Удалить
+                        Сторно
                     </button>
                 </li>
             </ul>

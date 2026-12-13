@@ -4,17 +4,20 @@ export function incomingPaid(amount: number, kind: 'in' | 'out') {
 }
 
 export function paidTowardJob(
-    rows: {jobId?: string; kind: 'in' | 'out'; amount: number; id?: string}[],
+    rows: {jobId?: string; kind: 'in' | 'out'; amount: number; id?: string; label?: string}[],
     jobId: string,
     exceptId?: string,
 ) {
     let sum = 0
     for (const row of rows) {
-        if (row.jobId !== jobId || row.kind !== 'in') continue
+        if (row.jobId !== jobId) continue
         if (exceptId && row.id === exceptId) continue
-        sum += incomingPaid(row.amount, row.kind)
+        if (row.kind === 'in') sum += incomingPaid(row.amount, row.kind)
+        if (row.kind === 'out' && (row.label || '').startsWith('Корректировка')) {
+            sum -= incomingPaid(row.amount, 'in')
+        }
     }
-    return sum
+    return Math.max(0, sum)
 }
 
 export function jobDebt(jobAmount: number, paid: number) {

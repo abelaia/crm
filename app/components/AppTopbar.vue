@@ -3,6 +3,7 @@ import {PAGE_META} from '@/constants/navigation'
 import {todayLabel} from '~/utils/format'
 const route = useRoute()
 const ui = useUiStore()
+const prefs = usePrefsStore()
 const title = computed(() => PAGE_META[route.path.split('/').slice(0, 3).join('/')]?.title ?? 'Наряд')
 </script>
 
@@ -15,6 +16,8 @@ const title = computed(() => PAGE_META[route.path.split('/').slice(0, 3).join('/
             <Glyph name="search" /><span>Поиск</span><kbd>Ctrl K</kbd>
         </button>
         <GlobalSearch />
+        <button class="find" type="button" aria-label="Тема" @click="prefs.toggleTheme()">{{ prefs.state.theme === 'dark' ? 'Светлая' : 'Тёмная' }}</button>
+        <NuxtLink class="find" to="/app/assistant">GigaChat</NuxtLink>
         <button class="cta" aria-label="Новый заказ" @click="ui.openJob()"><Glyph name="plus" /><span>Новый заказ</span></button>
     </header>
 </template>
