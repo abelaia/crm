@@ -40,5 +40,5 @@ export function inMoneyPeriod(at: string, period: 'month' | 'week' | 'all') {
     const start = new Date(now)
     start.setHours(0, 0, 0, 0)
     start.setDate(start.getDate() - 6)
-    return date >= start
+    return date >= start && date <= new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59)
 }

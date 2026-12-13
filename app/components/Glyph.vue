@@ -1,5 +1,11 @@
 <script setup lang="ts">
 const paths = {
+    cars: 'M3 11l3-7h12l3 7v8H3z M3 11h18 M6 15h2 M16 15h2 M5 19v2 M19 19v2',
+    stock: 'M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5',
+    more: 'M4 12h1m6 0h1m6 0h1',
+    moon: 'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12z',
+    sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5L20 20M20 4l-1.5 1.5M5.5 18.5L4 20',
+    spark: 'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3z M19 2v6 M16 5h6',
     today: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     orders: 'M8 5H5a1 1 0 0 0-1 1v15h16V6a1 1 0 0 0-1-1h-3 M8 3h8v4H8z M8 12h8 M8 16h5',
     clients: 'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 20v-1a7 5 0 0 1 14 0v1 M17 5q5 3 0 6 M19 15q3 1 3 5',

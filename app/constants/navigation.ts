@@ -1,12 +1,12 @@
 export const NAV_LINKS = [
     {to: '/app', label: 'Сегодня', icon: 'today'},
-    {to: '/app/calendar', label: 'Календарь', icon: 'today'},
+    {to: '/app/calendar', label: 'Календарь', icon: 'date'},
     {to: '/app/orders', label: 'Заказы', icon: 'orders'},
     {to: '/app/clients', label: 'Клиенты', icon: 'clients'},
-    {to: '/app/cars', label: 'Авто', icon: 'orders'},
+    {to: '/app/cars', label: 'Авто', icon: 'cars'},
     {to: '/app/money', label: 'Деньги', icon: 'money'},
     {to: '/app/estimate', label: 'Смета', icon: 'estimate'},
-    {to: '/app/stock', label: 'Склад', icon: 'estimate'},
+    {to: '/app/stock', label: 'Склад', icon: 'stock'},
     {to: '/app/settings', label: 'Настройки', icon: 'settings'},
 ] as const
 
@@ -43,7 +43,7 @@ export const PAGE_META: Record<string, {title: string; lead: string}> = {
     },
     '/app/settings': {
         title: 'Настройки',
-        lead: 'Мастерская, ссылки и данные',
+        lead: 'Мастерская и данные',
     },
     '/app/account': {
         title: 'Сервер',
@@ -68,9 +68,5 @@ export const PAGE_META: Record<string, {title: string; lead: string}> = {
     '/app/trim': {
         title: 'Примерка',
         lead: 'Цвет и строчка на одном сиденье',
-    },
-    '/app/assistant': {
-        title: 'GigaChat',
-        lead: 'Черновики без самостоятельных платежей',
     },
 }

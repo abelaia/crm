@@ -7,6 +7,17 @@
     gap: 1rem;
 
     &__kind {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        button {
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 20px;
+            background: var(--color-sheet);
+            color: var(--color-accent);
+        }
         margin: 0 0 0.45rem;
         font-size: var(--font-size-xs);
         font-weight: 650;
@@ -24,7 +35,28 @@
         list-style: none;
     }
 
+    li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        button { padding: 10px; color: var(--color-accent); font-size: 13px; }
+    }
+    &__hidden { justify-content: space-between; color: var(--color-muted); font-size: 14px; }
+    &__add {
+        display: flex;
+        width: 100%;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed var(--color-accent);
+        border-radius: 10px;
+        min-height: 3.6rem;
+        &:hover { background: var(--color-accent-soft); }
+    }
+
     &__item {
+        flex: 1;
+        overflow-wrap: anywhere;
         display: flex;
         flex-direction: column;
         gap: 0.15rem;

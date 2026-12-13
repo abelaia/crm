@@ -1,3 +1,4 @@
+import {cleanVisual} from './vehicleArt'
 import {JOB_STATUSES} from '@/constants/jobs'
 import type {JobStatus} from '@/constants/jobs'
 import type {Client, Job, JobNote, MoneyRow} from '@/stores/workspace'
@@ -90,6 +91,8 @@ function parseJob(raw: unknown, clients: Map<string, Client>): Job | null {
         due,
         materials: sanitizeText(String(row.materials ?? ''), 800),
         createdAt,
+        vehicleId: isSafeId(row.vehicleId, 'v') ? row.vehicleId as string : undefined,
+        visual: row.visual === null ? null : cleanVisual(row.visual),
         estimate: parseEstimateSnapshot(row.estimate),
     }
 }

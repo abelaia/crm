@@ -12,7 +12,7 @@ const steps = [
 <template>
     <section v-if="!settings.guideDismissed" class="howto" style="padding-bottom: 20px">
         <header>
-            <h2>Как этим пользоваться</h2>
+            <h2>Первые шаги</h2>
             <button type="button" @click="settings.dismissGuide()">Скрыть</button>
         </header>
         <ol>
@@ -58,7 +58,7 @@ const steps = [
         gap: 12px;
         padding: 12px 14px;
         border-radius: 16px;
-        background: #23252a;
+        background: var(--color-ground);
     }
 
     li span {

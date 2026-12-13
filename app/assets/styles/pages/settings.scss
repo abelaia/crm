@@ -60,38 +60,4 @@
             color: var(--color-accent-hover);
         }
     }
-
-    &__links {
-        margin: 0 0 1.25rem;
-        padding: 0;
-        list-style: none;
-        display: grid;
-        gap: 0.35rem;
-    }
-
-    &__link-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0.55rem 0;
-        border-bottom: 1px solid var(--color-line-soft);
-
-        &:last-child {
-            border-bottom: none;
-        }
-    }
-
-    &__link-title {
-        margin: 0;
-        font-weight: 600;
-        font-size: var(--font-size-sm);
-    }
-
-    &__form {
-        display: grid;
-        gap: 0.35rem;
-        padding-top: 0.5rem;
-        border-top: 1px solid var(--color-line-soft);
-    }
 }

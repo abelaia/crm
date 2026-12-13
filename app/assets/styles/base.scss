@@ -14,8 +14,8 @@
     align-items: center;
     justify-content: center;
     gap: 9px;
-    background: var(--color-accent);
-    color: #141810;
+    background: #6036f6;
+    color: white;
     padding: 0 18px;
     min-height: 44px;
     font-size: 15px;
@@ -23,7 +23,7 @@
     border-radius: 12px;
     transition: background .2s, transform .2s;
 
-    &:hover { background: var(--color-accent-hover); }
+    &:hover { background: #4a26d8; }
     &:active { transform: scale(.98); }
 }
 

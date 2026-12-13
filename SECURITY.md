@@ -24,7 +24,6 @@
 
 - `devtools` отключены в production.
 - Заголовки: `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`.
-- GigaChat вызывается только с сервера. Ключ `GIGACHAT_AUTH_KEY` не отдаётся клиенту. Модель не проводит оплату и списание сама.
 - Следующий этап: API с сессией/JWT, rate limit, серверная валидация (дублирует клиентскую).
 
 ## Сообщить о проблеме

@@ -10,12 +10,12 @@
     --color-faint: #999fa9;
     --color-line: #393c41;
     --color-line-soft: #303238;
-    --color-accent: #c1fa63;
-    --color-accent-hover: #d3ff8f;
-    --color-accent-pressed: #a1de44;
-    --color-accent-soft: #2b3823;
-    --color-accent-ring: #bef96245;
-    --color-accent-mist: #bef96218;
+    --color-accent: #b9acff;
+    --color-accent-hover: #cdc4ff;
+    --color-accent-pressed: #ac96ff;
+    --color-accent-soft: #342d50;
+    --color-accent-ring: #ad90ff45;
+    --color-accent-mist: #ad90ff18;
     --color-sand: #ffce84;
     --color-sand-soft: #392e23;
     --color-good: #6ae3b6;
@@ -48,26 +48,34 @@
     --scrollbar-thumb: color-mix(in srgb, var(--color-ink) 20%, transparent);
     --scrollbar-thumb-hover: color-mix(in srgb, var(--color-ink) 36%, transparent);
 
-    --brand-name: 'Наряд';
+    --brand-name: 'Ротор';
 }
 
-html[data-theme='light'] {
+:root:not([data-theme='dark']) {
     color-scheme: light;
-    --color-ground: #f4f1ea;
-    --color-ground-deep: #ece7dc;
-    --color-sheet: #fffdf8;
+    --color-ground: #f6f6f8;
+    --color-ground-deep: #eeeef3;
+    --color-sheet: #ffffff;
     --color-sheet-raised: #ffffff;
     --color-ink: #1b1c1e;
     --color-ink-soft: #3a3d44;
     --color-muted: #5c616b;
-    --color-faint: #7a808a;
-    --color-line: #d9d3c6;
-    --color-line-soft: #e7e1d4;
-    --color-accent: #3d7a12;
-    --color-accent-hover: #2f5e0d;
-    --color-accent-pressed: #4d9419;
-    --color-accent-soft: #e4f3c8;
-    --color-accent-ring: #3d7a1245;
-    --color-accent-mist: #3d7a1212;
-    --color-theme-color: #f4f1ea;
+    --color-line: #dddde6;
+    --color-line-soft: #e9e9ef;
+    --color-accent: #6036f6;
+    --color-accent-hover: #4c24df;
+    --color-accent-pressed: #4325c0;
+    --color-accent-soft: #f0ecff;
+    --color-accent-ring: #6036f645;
+    --color-accent-mist: #6036f612;
+    --color-good: #087c60;
+    --color-good-soft: #dff7ec;
+    --color-warn: #a55305;
+    --color-warn-soft: #fff0dc;
+    --color-bad: #c53742;
+    --color-bad-soft: #ffe8ec;
+    --color-sand: #985221;
+    --color-sand-soft: #fff5e7;
+    --color-faint: #696977;
+    --color-theme-color: #f6f6f8;
 }

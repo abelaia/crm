@@ -1,39 +1,19 @@
 <script setup lang="ts">
 definePageMeta({layout: 'marketing'})
-useSeoMeta({title: 'Наряд — CRM для автомастерских', description: 'Заказы, клиенты, сметы и касса для автоателье, детейлинга и ремонта.'})
-
-const slides = [
-    {
-        name: 'Обзор', image: 'car', title: 'Вся мастерская\nна одном экране',
-        text: 'Заказы, клиенты и деньги в одной CRM для автоателье, детейлинга и ремонта.',
-        action: 'Открыть кабинет', to: '/app',
-    },
-    {
-        name: 'Автоателье', image: 'stitch', title: 'Смета на\nперетяжку салона',
-        text: 'Укажите расход кожи, стоимость фурнитуры и пошива. Перенесите расчёт в заказ.',
-        action: 'Рассчитать смету', to: '/app/estimate',
-    },
-    {
-        name: 'Детейлинг', image: 'polish', title: 'История ухода\nза автомобилем',
-        text: 'Проверьте, когда клиент приезжал на полировку и какое покрытие выбрал в прошлый раз.',
-        action: 'Открыть клиентов', to: '/app/clients',
-    },
-    {
-        name: 'Ремонт', image: 'repair', title: 'Каждый ремонт\nпод контролем',
-        text: 'Смотрите, какие заказы ждут запчастей и какие машины пора выдавать клиентам.',
-        action: 'На доску заказов', to: '/app/orders',
-    },
+useSeoMeta({
+    title: 'Ротор — CRM для автомастерских',
+    description: 'Планируйте запись, собирайте сметы и следите за оплатами в автоателье, детейлинге и автосервисе.',
+})
+const services = [
+    {name: 'Обзор', image: 'car', title: 'Планируйте смену', text: 'Посмотрите, когда свободны мастер и бокс. Выберите время и запишите клиента.', action: 'Открыть календарь', to: '/app/calendar'},
+    {name: 'Автоателье', image: 'stitch', title: 'Рассчитайте стоимость перетяжки', text: 'Укажите расход кожи, стоимость фурнитуры и пошива. Перенесите смету в заказ.', action: 'Составить смету', to: '/app/estimate'},
+    {name: 'Детейлинг', image: 'polish', title: 'Вспомните прошлый визит', text: 'Откройте историю автомобиля и проверьте, когда клиент приезжал на полировку и какое покрытие выбрал.', action: 'Открыть автомобили', to: '/app/cars'},
+    {name: 'Ремонт', image: 'repair', title: 'Следите за сроками ремонта', text: 'На доске видно, какие машины ждут запчастей и какие заказы готовы к выдаче.', action: 'На доску заказов', to: '/app/orders'},
 ]
-const features = [
-    {icon: 'orders', title: 'Заказы', detail: 'Этапы работ и сроки выдачи'},
-    {icon: 'clients', title: 'Клиенты', detail: 'Контакты и история визитов'},
-    {icon: 'estimate', title: 'Смета', detail: 'Работы, материалы и скидки'},
-    {icon: 'money', title: 'Касса', detail: 'Платежи, расходы и остаток'},
-] as const
 const index = ref(0)
-const slide = computed(() => slides[index.value]!)
+const slide = computed(() => services[index.value]!)
 function step(delta: number) {
-    index.value = (index.value + delta + slides.length) % slides.length
+    index.value = (index.value + delta + services.length) % services.length
 }
 let start = 0
 function swipe(event: TouchEvent) {
@@ -47,55 +27,69 @@ function swipe(event: TouchEvent) {
         <header>
             <NuxtLink to="/"><BrandMark /></NuxtLink>
             <nav>
-                <a href="#how">Возможности</a>
+                <a href="#preview">Как работает</a>
                 <a href="#directions">Для кого</a>
                 <a href="#faq">Вопросы</a>
             </nav>
             <NuxtLink to="/app" class="entry">Войти в кабинет <Glyph name="up" /></NuxtLink>
         </header>
-        <section id="directions" class="showcase" aria-label="Решения для мастерских"
-            @touchstart.passive="start = $event.touches[0]?.clientX ?? 0" @touchend.passive="swipe"
-            @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
-            <img v-for="(item, i) in slides" :key="item.image" :class="{visible: index === i}"
-                :src="'/brand/' + item.image + '.jpg'" alt="" :fetchpriority="i ? 'low' : 'high'">
-            <div class="showcase-copy" aria-live="polite">
-                <h1>{{ slide.title }}</h1>
-                <p>{{ slide.text }}</p>
-                <NuxtLink class="cta" :to="slide.to">{{ slide.action }} <Glyph name="arrow" /></NuxtLink>
+        <div class="intro">
+            <h1>Вся мастерская<br>в одной CRM</h1>
+            <p>Планируйте загрузку боксов, ведите заказы и следите за оплатами в автоателье, детейлинге и автосервисе.</p>
+            <div class="intro-actions">
+                <NuxtLink class="cta" to="/app">Начать работу <Glyph name="arrow" /></NuxtLink>
+                <a href="#preview"><Glyph name="today" /> Смотреть пример</a>
             </div>
-            <div class="switcher">
-                <button v-for="(item, i) in slides" :key="item.name" :aria-pressed="index === i"
-                    @click="index = i">{{ item.name }}</button>
+        </div>
+        <OrderPreview />
+        <section id="directions" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
+            <h2>Как работает ваша мастерская?</h2>
+            <div class="selector">
+                <button v-for="(item,i) in services" :key="item.name" :aria-pressed="index === i" @click="index = i">{{ item.name }}</button>
             </div>
-            <div class="arrows">
-                <button aria-label="Предыдущий слайд" @click="step(-1)"><Glyph name="back" /></button>
-                <button aria-label="Следующий слайд" @click="step(1)"><Glyph name="next" /></button>
-            </div>
-        </section>
-
-        <section id="how">
-            <h2>Инструменты мастерской</h2>
-            <div class="tools">
-                <NuxtLink v-for="item in features" :key="item.icon" :to="'/app/' + item.icon">
-                    <Glyph :name="item.icon" /><Glyph name="up" />
-                    <h3>{{ item.title }}</h3>
-                    <p>{{ item.detail }}</p>
-                </NuxtLink>
+            <div class="industry" @touchstart.passive="start = $event.touches[0]?.clientX ?? 0" @touchend.passive="swipe">
+                <img :src="'/brand/' + slide.image + '.jpg'" loading="lazy" alt="">
+                <div aria-live="polite">
+                    <h3>{{ slide.title }}</h3>
+                    <p>{{ slide.text }}</p>
+                    <NuxtLink :to="slide.to">{{ slide.action }} <Glyph name="arrow" /></NuxtLink>
+                </div>
+                <div class="arrows">
+                    <button aria-label="Предыдущий слайд" @click="step(-1)"><Glyph name="back" /></button>
+                    <button aria-label="Следующий слайд" @click="step(1)"><Glyph name="next" /></button>
+                </div>
             </div>
         </section>
         <section id="faq">
             <h2>Частые вопросы</h2>
-            <details><summary>Как начать работу?</summary>
-                <p>Откройте кабинет. Можно сразу вести свою мастерскую или сначала посмотреть пример с чужими заказами — его потом убирают в настройках.</p>
-            </details>
-            <details><summary>Где хранятся данные?</summary>
-                <p>В этом браузере на компьютере или телефоне. Регистрация не нужна. Перед сменой устройства скачайте копию в настройках.</p>
-            </details>
-            <details><summary>Можно ли работать с другими услугами?</summary>
-                <p>Да. Вы сами указываете работы, сроки и материалы. Название мастерской и ссылки на поставщиков можно изменить в настройках.</p>
-            </details>
+            <div>
+                <details><summary>Как попробовать Ротор?</summary>
+                    <p>При первом входе выберите пример с готовыми заказами или начните с пустого кабинета. Пример можно убрать в настройках.</p>
+                </details>
+                <details><summary>Где хранятся записи?</summary>
+                    <p>По умолчанию записи остаются в текущем браузере. Перед сменой устройства сохраните резервную копию в настройках.</p>
+                </details>
+                <details><summary>Можно ли оформить заказ без машины?</summary>
+                    <p>Да. Выберите клиента и укажите работу, например ремонт отдельного сиденья. Автомобиль можно не добавлять.</p>
+                </details>
+            </div>
         </section>
-        <footer><BrandMark /><NuxtLink class="entry" to="/app">Открыть кабинет <Glyph name="arrow" /></NuxtLink></footer>
+        <footer>
+            <div class="foot-brand">
+                <BrandMark />
+                <p>CRM для автоателье, детейлинга и автосервисов</p>
+            </div>
+            <div class="foot-links">
+                <a href="#preview">Как работает</a>
+                <a href="#directions">Для кого</a>
+                <a href="#faq">Частые вопросы</a>
+            </div>
+            <NuxtLink class="entry" to="/app">Открыть кабинет <Glyph name="up" /></NuxtLink>
+            <div class="foot-base">
+                <span>© {{ new Date().getFullYear() }} Ротор</span>
+                <span>Данные хранятся в этом браузере. <NuxtLink to="/app/settings">Настройки и резервные копии</NuxtLink></span>
+            </div>
+        </footer>
     </main>
 </template>
 

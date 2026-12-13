@@ -37,7 +37,7 @@ function applyVoice() {
 <template>
     <div class="today">
         <p v-if="settings.workspaceMode === 'demo'" class="today-demo">
-            Это учебный пример, не кабинет мастерской.
+            Демо-режим
             <NuxtLink to="/app/settings">Начать свои записи</NuxtLink>
         </p>
         <section class="balance">
@@ -50,17 +50,18 @@ function applyVoice() {
             <div class="flow">
                 <div><span><Glyph name="down" /> Приход</span>{{ formatMoney(store.periodIncome) }}</div>
                 <div><span><Glyph name="up" /> Расход</span>{{ formatMoney(store.periodExpense) }}</div>
-                <div><span>К получению по заказам</span>{{ formatMoney(store.totalReceivable) }}</div>
+                <div><span>К получению</span>{{ formatMoney(store.totalReceivable) }}</div>
             </div>
         </section>
+        <ShiftOverview />
         <div class="shortcuts">
             <button @click="ui.openClient()"><Glyph name="clients" />Добавить клиента</button>
             <button @click="ui.openMoney()"><Glyph name="money" />Записать операцию</button>
             <NuxtLink to="/app/estimate"><Glyph name="estimate" />Составить смету</NuxtLink>
         </div>
-        <form class="shortcuts" style="align-items: stretch" @submit.prevent="applyVoice">
-            <input v-model="voice" class="ui-field__control" placeholder="Запиши Андрея на пятницу к десяти…">
-            <UiButton type="submit">Разобрать фразу</UiButton>
+        <form class="phrase" @submit.prevent="applyVoice">
+            <input required aria-label="Описание заказа" v-model="voice" class="ui-field__control" placeholder="Запиши Андрея на пятницу к десяти…">
+            <UiButton type="submit">Создать черновик</UiButton>
             <p v-if="voiceNote" style="grid-column: 1 / -1">{{ voiceNote }}</p>
         </form>
         <p v-if="usePrefsStore().state.recents.length" class="today-hint">
@@ -70,11 +71,6 @@ function applyVoice() {
                 :key="item.id"
                 :to="item.kind === 'job' ? `/app/orders/${item.id}` : item.kind === 'car' ? `/app/cars/${item.id}` : `/app/clients/${item.id}`"
             >{{ item.title }}</NuxtLink>
-        </p>
-        <HowTo />
-        <p v-if="settings.guideDismissed" class="today-hint">
-            <button type="button" @click="settings.showGuide()">Как пользоваться</button>
-            <span v-if="settings.workspaceMode === 'demo'">Сейчас открыт пример. Свой кабинет — в настройках.</span>
         </p>
         <div class="daily-grid">
             <section>
@@ -112,6 +108,11 @@ function applyVoice() {
                 <p v-if="!store.money.length">Операций пока нет</p>
             </section>
         </div>
+        <HowTo />
+        <p v-if="settings.guideDismissed" class="today-hint">
+            <button type="button" @click="settings.showGuide()">Как пользоваться</button>
+            <span v-if="settings.workspaceMode === 'demo'">Сейчас открыт пример. Свой кабинет — в настройках.</span>
+        </p>
         <p class="today-hint">
             <NuxtLink to="/app/stock">Склад</NuxtLink> ·
             <NuxtLink to="/app/leads">Обращения</NuxtLink> ·
@@ -121,7 +122,7 @@ function applyVoice() {
             <NuxtLink to="/book">Запись с сайта</NuxtLink>
         </p>
         <section class="suppliers">
-            <header><h2>Материалы и идеи</h2><NuxtLink to="/app/settings">Изменить <Glyph name="settings" /></NuxtLink></header>
+            <header><h2>Материалы и идеи</h2></header>
             <ResourceLinks />
         </section>
     </div>

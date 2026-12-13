@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#c1fa63" d="M7 4h10l-2 12h10l2-12h10l-6 32H21l2-12H13l-2 12H1z"/><path stroke="#121413" stroke-width="1.5" stroke-dasharray="3 2" d="M6 20h27"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <g fill="#6036f6">
+    <path id="blade" d="M52 76Q17 62 39 30L61 7H90L52 56Z"/>
+    <use href="#blade" transform="rotate(120 60 60)"/>
+    <use href="#blade" transform="rotate(240 60 60)"/>
+  </g>
+</svg>

@@ -1,8 +1,9 @@
+import type {VehicleVisual} from '@/utils/vehicleArt'
 import {possibleVehicleDuplicates, normalizePlate, vinLooksValid} from '@/utils/plates'
 import {createId} from '@/utils/id'
 import {sanitizeText} from '@/utils/sanitize'
 
-export interface Vehicle {
+export interface Vehicle extends Pick<VehicleVisual, 'body' | 'color'> {
     id: string
     clientId: string
     make: string
@@ -83,6 +84,8 @@ export const useFleetStore = defineStore('fleet', () => {
         const row: Vehicle = {
             id: input.id || createId('v'),
             clientId: input.clientId,
+            body: input.body,
+            color: input.color,
             make,
             model,
             year: input.year || null,

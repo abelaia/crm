@@ -22,7 +22,7 @@ export interface AppSettings {
 }
 
 const STORAGE_KEY = 'nit-settings-v1'
-const MAX_CUSTOM_LINKS = 24
+export const MAX_CUSTOM_LINKS = 24
 
 const defaults: AppSettings = {
     shopName: 'Мастерская',

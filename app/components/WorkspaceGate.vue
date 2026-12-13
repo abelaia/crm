@@ -24,11 +24,10 @@ function startDemo() {
     <Teleport to="body">
         <div v-if="open" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
             <div class="gate__panel">
-                <p class="gate__eyebrow">Кабинет Наряд</p>
-                <h2 id="gate-title">Это рабочее место мастерской</h2>
+                <NuxtLink to="/"><BrandMark /></NuxtLink>
+                <h2 id="gate-title">Открыть мастерскую</h2>
                 <p class="gate__lead">
-                    Клиенты, заказы и касса хранятся в этом браузере на устройстве. Перед сменой компьютера сделайте копию в настройках.
-                    Можно начать пустой кабинет или открыть учебный пример — он не подмешивается к уже сохранённой базе.
+                    Записи сохраняются в этом браузере. Начните со своей мастерской или изучите пример с готовыми заказами.
                 </p>
                 <label class="gate__field">
                     <span>Как называется мастерская</span>

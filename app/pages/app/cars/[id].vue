@@ -2,6 +2,8 @@
 import {JOB_STATUS_LABELS} from '@/constants/jobs'
 import {formatDay, formatMoney} from '~/utils/format'
 
+import {cleanVisual, type VehicleVisual} from '@/utils/vehicleArt'
+const visual = ref<VehicleVisual>({})
 const route = useRoute()
 const fleet = useFleetStore()
 const store = useWorkspaceStore()
@@ -13,6 +15,7 @@ const leather = ref('')
 const thread = ref('')
 const supplier = ref('')
 watch(car, (value) => {
+    visual.value = cleanVisual(value) || {}
     leather.value = value?.leather || ''
     thread.value = value?.threadColor || ''
     supplier.value = value?.supplier || ''
@@ -20,7 +23,7 @@ watch(car, (value) => {
 
 function savePrefs() {
     if (!car.value) return
-    fleet.saveVehicle({...car.value, leather: leather.value, threadColor: thread.value, supplier: supplier.value})
+    fleet.saveVehicle({...car.value, ...visual.value, make:visual.value.make || car.value.make, model:visual.value.model ?? car.value.model, leather: leather.value, threadColor: thread.value, supplier: supplier.value})
 }
 </script>
 
@@ -30,6 +33,7 @@ function savePrefs() {
             <NuxtLink to="/app/cars" class="page-detail__back">Ко всем машинам</NuxtLink>
         </div>
         <section class="page-detail__hero">
+            <VehicleArt v-if="visual.body" :value="visual" />
             <h2 class="page-detail__title">{{ car.make }} {{ car.model }}</h2>
             <p class="page-detail__lead">{{ car.plate || 'без номера' }} · VIN {{ car.vin || '—' }}</p>
             <p class="page-detail__lead">Владелец: {{ owner?.name || '—' }}</p>
@@ -41,6 +45,7 @@ function savePrefs() {
         </section>
         <section class="page-detail__panel">
             <h3 class="page-detail__panel-title">Предпочтения ателье</h3>
+            <VehiclePicker v-model="visual" />
             <UiField label="Кожа / материал">
                 <input v-model="leather" class="ui-field__control">
             </UiField>

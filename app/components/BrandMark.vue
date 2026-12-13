@@ -1,14 +1,19 @@
+<script setup lang="ts">
+import {BRAND} from '@/constants/brand'
+</script>
+
 <template>
-    <span class="wordmark"><img src="/favicon.svg" width="36" height="36" alt="">Наряд</span>
+    <span class="wordmark"><img src="/brand/rotor.png" width="36" height="36" alt="">{{ BRAND.name }}</span>
 </template>
 
 <style scoped>
 .wordmark {
     display: inline-flex;
-    gap: 9px;
     align-items: center;
-    font-weight: 780;
-    font-size: 27px;
-    letter-spacing: -.055em;
+    gap: 7px;
+    font-size: 29px;
+    line-height: 1;
+    font-weight: 720;
+    letter-spacing: -.065em;
 }
 </style>

@@ -1,12 +1,12 @@
 export const BRAND = {
-    name: 'Наряд',
-    tagline: 'Клиенты, заказы и деньги — без табличного хаоса',
+    name: 'Ротор',
+    tagline: 'Вся мастерская в одной CRM',
     description: 'Рабочее место для мастерских и сервисного бизнеса: заказы, клиенты, касса и сметы в одном контуре.',
-    themeColor: '#0F9F6E',
+    themeColor: '#6036F6',
 } as const
 
 export const ASSET_SLOTS = {
-    logoMark: '/brand/logo-mark.png',
+    logoMark: '/brand/rotor.png',
     logoWord: '/brand/logo-word.png',
     heroBanner: '/brand/hero-banner.png',
     featureOrders: '/brand/feature-orders.png',

@@ -1,3 +1,4 @@
+import type {VehicleVisual} from '@/utils/vehicleArt'
 import type {JobStatus} from '@/constants/jobs'
 import {parseStoredWorkspace, parseWorkspaceBackup} from '@/utils/backup'
 import {compareIso, inMoneyPeriod, isOverdue} from '@/utils/dates'
@@ -31,6 +32,7 @@ export interface Job {
     materials: string
     createdAt: string
     estimate?: EstimateSnapshot | null
+    visual?: VehicleVisual | null
     vehicleId?: string | null
     processKind?: ProcessKind
     stage?: string
@@ -409,6 +411,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             job.due = due
             job.materials = materials
             if (input.estimate !== undefined) job.estimate = input.estimate
+            if (input.visual !== undefined) job.visual = input.visual
             if (input.vehicleId !== undefined) job.vehicleId = input.vehicleId
             if (input.processKind) job.processKind = input.processKind
             if (input.stage) {
@@ -431,6 +434,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             materials,
             createdAt: parseIsoDate(input.createdAt) || todayIso(),
             estimate: input.estimate ?? null,
+            visual: input.visual,
             vehicleId: input.vehicleId ?? null,
             processKind: input.processKind || 'universal',
             stage: input.stage || 'Заявка',

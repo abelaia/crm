@@ -1,5 +1,5 @@
 @media print {
-    :root {
+    :root, :root:not([data-theme='dark']) {
         color-scheme: light;
         --color-sheet: white;
         --color-sheet-raised: white;

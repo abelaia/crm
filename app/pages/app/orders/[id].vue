@@ -45,6 +45,7 @@ async function remove() {
 function printJob() {
     window.print()
 }
+const art = computed(() => jobVisual(job.value, car.value))
 </script>
 
 <template>
@@ -63,6 +64,7 @@ function printJob() {
 
         <section class="page-detail__hero print-job">
             <p class="page-detail__print-shop">{{ settings.shopName }}</p>
+            <VehicleArt v-if="art" :value="art" />
             <h2 class="page-detail__title">{{ job.title }}</h2>
             <p class="page-detail__lead">
                 <NuxtLink :to="`/app/clients/${job.clientId}`" class="page-detail__back">

@@ -5,31 +5,30 @@
     display: grid;
     place-items: center;
     padding: 20px;
-    background:
-        linear-gradient(160deg, #090c10ee 20%, #090c10cc 55%, #090c10ee),
-        url('/brand/car.jpg') center 40% / cover;
-    backdrop-filter: blur(10px);
+    overflow-y: auto;
+    background: var(--color-ground);
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('/brand/speed.jpg') center / cover;
+        opacity: .48;
+        mix-blend-mode: multiply;
+        pointer-events: none;
+    }
 
     &__panel {
         width: min(32rem, 100%);
         padding: 28px 28px 24px;
         border-radius: 22px;
-        background: #1a1c20ee;
+        background: var(--color-sheet);
+        position: relative;
         border: 1px solid #ffffff14;
-        box-shadow: 0 24px 80px #00000080;
-    }
-
-    &__eyebrow {
-        margin: 0 0 8px;
-        color: var(--color-accent);
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        box-shadow: 0 24px 80px #26194f16;
     }
 
     h2 {
-        margin: 0 0 10px;
+        margin: 26px 0 10px;
         font-size: clamp(26px, 4vw, 34px);
         font-weight: 620;
         letter-spacing: -0.04em;
@@ -55,7 +54,7 @@
             padding: 0 14px;
             border: 0;
             border-radius: 12px;
-            background: #232729;
+            background: var(--color-ground);
             color: var(--color-ink);
             font-size: 16px;
         }
@@ -76,11 +75,11 @@
 
     &__cta {
         background: var(--color-accent);
-        color: #111;
+        color: var(--color-ground);
     }
 
     &__ghost {
-        background: #ffffff10;
+        background: var(--color-accent-soft);
         color: var(--color-ink-soft);
     }
 }

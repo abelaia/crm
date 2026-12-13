@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {bodies, cleanVisual, jobVisual, type VehicleVisual} from '@/utils/vehicleArt'
 import {JOB_STATUSES, type JobStatus} from '@/constants/jobs'
 import {PROCESS_KINDS, type ProcessKind} from '@/constants/process'
 import {todayIso} from '@/utils/id'
@@ -17,8 +18,24 @@ const emit = defineEmits<{
 const store = useWorkspaceStore()
 const fleet = useFleetStore()
 const title = ref(props.job?.title || props.prefill?.title || '')
-const clientId = ref(props.job?.clientId || props.prefill?.clientId || store.clients[0]?.id || '')
+const clientId = ref(props.job?.clientId || props.prefill?.clientId || '')
+const clientPicker = useTemplateRef('clientPicker')
 const vehicleId = ref(props.job?.vehicleId || props.prefill?.vehicleId || '')
+const initial = props.job || props.prefill
+const savedVisual = initial?.visual
+const visual = ref<VehicleVisual>({...savedVisual})
+if (!fleet.getVehicle(vehicleId.value)) {
+    vehicleId.value = savedVisual?.part ? 'part' : savedVisual ? 'new' : ''
+}
+const selected = computed(() => fleet.getVehicle(vehicleId.value))
+watch(clientId, () => {
+    vehicleId.value = ''
+    visual.value = {}
+})
+function changeMode() {
+    const suggested = jobVisual({title:title.value})
+    visual.value = vehicleId.value === 'part' ? {part: suggested && 'part' in suggested ? suggested.part : 'wheel'} : {}
+}
 const processKind = ref<ProcessKind>(props.job?.processKind || props.prefill?.processKind || 'universal')
 const status = ref<JobStatus>(props.job?.status || props.prefill?.status || 'new')
 const amount = ref(String(props.job?.amount ?? props.prefill?.amount ?? ''))
@@ -28,20 +45,39 @@ const error = ref('')
 
 function submit() {
     error.value = ''
-    if (!clientId.value) {
-        error.value = 'Сначала добавьте клиента'
+    if (!title.value.trim()) {
+        error.value = 'Укажите название работы'
         return
+    }
+    const adding = vehicleId.value === 'new'
+    const art = cleanVisual(selected.value || visual.value)
+    if (adding && !art?.body) {
+        error.value = 'Выберите тип кузова'
+        return
+    }
+    const owner = clientPicker.value?.resolve()
+    if (!owner) {
+        error.value = 'Выберите клиента из списка или добавьте нового'
+        return
+    }
+    let id = selected.value?.id
+    if (adding && art?.body) {
+        id = fleet.saveVehicle({
+            clientId:owner, make:art.make || (art.model ? '' : bodies[art.body]), model:art.model || '',
+            body:art.body, color:art.color, year:null, plate:'', vin:'', mileage:null, notes:'',
+        })?.row.id
     }
     const saved = store.saveJob({
         id: props.job?.id,
         title: title.value,
-        clientId: clientId.value,
+        clientId: owner,
         status: status.value,
         amount: Number(amount.value) || 0,
         due: due.value,
         materials: materials.value,
         estimate: props.job?.id ? undefined : props.prefill?.estimate,
-        vehicleId: vehicleId.value || null,
+        vehicleId: id || null,
+        visual: art || (savedVisual !== undefined ? null : undefined),
         processKind: processKind.value,
     })
     if (!saved) {
@@ -57,22 +93,19 @@ function submit() {
         <UiField label="Что делаем" :error="error">
             <input v-model="title" class="ui-field__control" type="text" required placeholder="Например, перетяжка сидений">
         </UiField>
-        <UiField label="Клиент">
-            <select v-model="clientId" class="ui-field__control" required>
-                <option disabled value="">Выберите клиента</option>
-                <option v-for="client in store.clients" :key="client.id" :value="client.id">
-                    {{ client.name }}
-                </option>
-            </select>
-        </UiField>
-        <UiField label="Автомобиль" hint="Можно оставить пустым — руль, мебель, разовый объект">
-            <select v-model="vehicleId" class="ui-field__control">
+        <JobClient ref="clientPicker" v-model="clientId" />
+        <UiField label="Автомобиль или деталь">
+            <select v-model="vehicleId" @change="changeMode" class="ui-field__control">
                 <option value="">Без машины</option>
+                <option value="new">+ Новый автомобиль</option>
+                <option value="part">Отдельная деталь</option>
                 <option v-for="car in fleet.vehiclesForClient(clientId)" :key="car.id" :value="car.id">
                     {{ car.make }} {{ car.model }} {{ car.plate }}
                 </option>
             </select>
         </UiField>
+        <VehiclePicker v-if="vehicleId === 'new' || vehicleId === 'part'" v-model="visual" :part-only="vehicleId === 'part'" />
+        <VehicleArt v-else-if="selected && cleanVisual(selected)?.body" :value="cleanVisual(selected)!" />
         <UiField label="Направление">
             <select v-model="processKind" class="ui-field__control">
                 <option v-for="item in PROCESS_KINDS" :key="item.value" :value="item.value">{{ item.label }}</option>

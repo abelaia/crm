@@ -62,7 +62,7 @@
     }
 
     &__column {
-        &:nth-child(1) { --stage: #90bfff; }
+        &:nth-child(1) { --stage: var(--color-muted); }
         &:nth-child(2) { --stage: var(--color-accent); }
         &:nth-child(3) { --stage: var(--color-warn); }
         &:nth-child(4) { --stage: var(--color-good); }

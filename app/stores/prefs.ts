@@ -11,7 +11,7 @@ interface PrefsState {
 }
 
 function defaults(): PrefsState {
-    return {theme: 'dark', pins: [], recents: [], savedQuery: '', showPin: '2580'}
+    return {theme: 'light', pins: [], recents: [], savedQuery: '', showPin: '2580'}
 }
 
 function load(): PrefsState {

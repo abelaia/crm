@@ -5,11 +5,6 @@ export default defineNuxtConfig({
     compatibilityDate: '2025-07-15',
     devtools: {enabled: !isProd},
 
-    runtimeConfig: {
-        gigachatAuthKey: process.env.GIGACHAT_AUTH_KEY || '',
-        gigachatScope: process.env.GIGACHAT_SCOPE || 'GIGACHAT_API_PERS',
-    },
-
     modules: [
         '@pinia/nuxt',
     ],
@@ -22,15 +17,15 @@ export default defineNuxtConfig({
     app: {
         head: {
             htmlAttrs: {lang: 'ru'},
-            title: 'Наряд',
+            title: 'Ротор',
             meta: [
                 {charset: 'utf-8'},
                 {name: 'viewport', content: 'width=device-width, initial-scale=1'},
-                {name: 'description', content: 'Клиенты, заказы и деньги — без табличного хаоса'},
-                {name: 'theme-color', content: '#101113'},
+                {name: 'description', content: 'Запись, заказы и оплаты для автоателье, детейлинга и автосервиса'},
+                {name: 'theme-color', content: '#ffffff'},
             ],
             link: [
-                {rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg'},
+                {rel: 'icon', type: 'image/png', href: '/brand/rotor.png'},
                 {rel: 'preload', as: 'font', href: '/brand/onest.ttf', crossorigin: 'anonymous'},
             ],
         },

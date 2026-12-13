@@ -13,7 +13,6 @@ export const LINK_KINDS: {value: LinkKind; label: string}[] = [
     {value: 'ideas', label: 'Идеи'},
 ]
 
-/** Стартовый набор — замените URL в настройках, когда будут свои поставщики. */
 export const CATALOG_LINKS: CatalogLink[] = [
     {
         id: 'wb',
