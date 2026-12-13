@@ -12,6 +12,7 @@
         <AppModals />
         <UiConfirm />
         <AppToast />
+        <WorkspaceGate />
     </div>
 </template>
 

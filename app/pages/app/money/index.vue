@@ -47,13 +47,14 @@ async function removeRow(id: string) {
                 </p>
             </div>
             <div class="page-money__summary-cell page-money__summary-cell_lead">
-                <p class="page-money__summary-label">Остаток</p>
+                <p class="page-money__summary-label">Изменение за период</p>
                 <p class="page-money__summary-value">
                     {{ formatMoney(store.periodBalance) }}
                 </p>
             </div>
         </section>
 
+        <p class="page-money__note">К получению по заказам ({{ formatMoney(store.totalReceivable) }}) не зависит от периода кассы. Показатель выше — движение денег за выбранный срок, не остаток в ящике.</p>
         <div class="page-money__period">
             <button
                 v-for="item in periods"

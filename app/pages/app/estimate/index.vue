@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {ESTIMATE_LINE_KINDS} from '@/constants/estimate'
 import type {EstimateLine} from '@/composables/useEstimateDraft'
+import {snapshotEstimate} from '@/utils/estimateMath'
 import {formatMoney} from '~/utils/format'
-import {createId} from '@/utils/id'
+import {createId, todayIso} from '@/utils/id'
 
 const ui = useUiStore()
 const toast = useToastStore()
@@ -58,18 +59,24 @@ function resetDraft() {
 }
 
 function createOrder() {
-    const materials = lines.value
-        .filter(line => line.title.trim())
-        .map(line => `${line.title} × ${line.qty}`)
+    const snapshot = snapshotEstimate({
+        title: title.value,
+        discountPercent: discount.value,
+        lines: lines.value,
+        createdAt: todayIso(),
+    })
+    const materials = snapshot.lines
+        .map(line => `${line.title} × ${line.qty} ${line.unit}`)
         .join('; ')
 
     ui.openJob(null, {
-        title: title.value.trim() || 'Заказ по смете',
-        amount: Math.round(total.value),
+        title: snapshot.title || 'Заказ по смете',
+        amount: snapshot.total,
         materials,
         status: 'new',
+        estimate: snapshot,
     })
-    toast.push('Заполните заказ и сохраните')
+    toast.push('Проверьте клиента и сохраните заказ — смета закрепится в карточке')
 }
 
 function printEstimate() {

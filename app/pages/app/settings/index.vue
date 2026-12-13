@@ -59,6 +59,30 @@ async function onImportFile(event: Event) {
     }
 }
 
+async function startOwn() {
+    const ok = await ui.askConfirm({
+        title: 'Начать свой кабинет',
+        message: 'Пример и все текущие записи будут удалены. Останется пустое рабочее место.',
+        confirmLabel: 'Начать',
+        danger: true,
+    })
+    if (!ok) return
+    store.startLive(shopName.value)
+    toast.push('Кабинет пустой — можно записывать своих клиентов')
+}
+
+async function loadExample() {
+    const ok = await ui.askConfirm({
+        title: 'Загрузить пример',
+        message: 'Текущие клиенты, заказы и касса заменятся учебными данными.',
+        confirmLabel: 'Загрузить',
+        danger: true,
+    })
+    if (!ok) return
+    store.resetDemo()
+    toast.push('Открыт учебный пример')
+}
+
 async function resetDemo() {
     const ok = await ui.askConfirm({
         title: 'Сбросить демо',
@@ -90,6 +114,28 @@ function addLink() {
 
 <template>
     <div class="settings-page">
+        <section v-if="store.loadError" class="settings-page__card">
+            <h2 class="settings-page__title">База не прочитана</h2>
+            <p class="settings-page__lead">{{ store.loadError }}</p>
+        </section>
+
+        <section class="settings-page__card">
+            <h2 class="settings-page__title">Кабинет</h2>
+            <p class="settings-page__lead">
+                <template v-if="settings.workspaceMode === 'demo'">
+                    Сейчас открыт учебный пример. Для реальной работы начните пустой кабинет — записи не смешаются с демо.
+                </template>
+                <template v-else>
+                    Это живой кабинет: клиенты, заказы и касса остаются в этом браузере. Пример можно открыть отдельно, свои данные при этом сотрутся.
+                </template>
+            </p>
+            <div class="settings-page__row settings-page__row_wrap">
+                <UiButton v-if="settings.workspaceMode !== 'live'" @click="startOwn">Начать свой кабинет</UiButton>
+                <UiButton variant="ghost" @click="loadExample">Загрузить пример</UiButton>
+                <UiButton variant="ghost" @click="settings.showGuide()">Показать подсказку</UiButton>
+            </div>
+        </section>
+
         <section class="settings-page__card">
             <h2 class="settings-page__title">Мастерская</h2>
             <p class="settings-page__lead">Название видно в шапке и на печатных листах.</p>

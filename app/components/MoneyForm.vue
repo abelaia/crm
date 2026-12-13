@@ -19,6 +19,13 @@ const amount = ref(String(props.row?.amount || ''))
 const at = ref(props.row?.at || todayIso())
 const jobId = ref(props.row?.jobId || props.defaultJobId || '')
 const error = ref('')
+const remaining = computed(() => {
+    if (!jobId.value) return null
+    const job = store.getJob(jobId.value)
+    if (!job) return null
+    const editingThis = props.row?.id && props.row.jobId === job.id && props.row.kind === 'in'
+    return store.jobDebt(job.id) + (editingThis ? props.row.amount : 0)
+})
 
 function submit() {
     error.value = ''
@@ -33,7 +40,7 @@ function submit() {
         clientId: job?.clientId,
     })
     if (!saved) {
-        error.value = 'Укажите название и сумму'
+        error.value = store.lastMoneyError || 'Укажите название и сумму'
         return
     }
     emit('saved', saved.id)
@@ -57,7 +64,10 @@ function submit() {
         <UiField label="Дата">
             <input v-model="at" class="ui-field__control" type="date">
         </UiField>
-        <UiField label="Связать с заказом" hint="Необязательно">
+        <UiField
+            label="Связать с заказом"
+            :hint="remaining === null ? 'Необязательно' : `По заказу ещё к получению ${remaining} ₽. Больше внести нельзя.`"
+        >
             <select v-model="jobId" class="ui-field__control">
                 <option value="">Без заказа</option>
                 <option v-for="job in store.jobs" :key="job.id" :value="job.id">

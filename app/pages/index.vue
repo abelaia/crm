@@ -1,117 +1,104 @@
 <script setup lang="ts">
-import {ASSET_SLOTS, BRAND} from '@/constants/brand'
+definePageMeta({layout: 'marketing'})
+useSeoMeta({title: 'Наряд — CRM для автомастерских', description: 'Заказы, клиенты, сметы и касса для автоателье, детейлинга и ремонта.'})
 
-definePageMeta({
-    layout: 'marketing',
-})
-
-useSeoMeta({
-    title: `${BRAND.name} — ${BRAND.tagline}`,
-    description: BRAND.description,
-})
+const slides = [
+    {
+        name: 'Обзор', image: 'car', title: 'Вся мастерская\nна одном экране',
+        text: 'Заказы, клиенты и деньги в одной CRM для автоателье, детейлинга и ремонта.',
+        action: 'Открыть кабинет', to: '/app',
+    },
+    {
+        name: 'Автоателье', image: 'stitch', title: 'Смета на\nперетяжку салона',
+        text: 'Укажите расход кожи, стоимость фурнитуры и пошива. Перенесите расчёт в заказ.',
+        action: 'Рассчитать смету', to: '/app/estimate',
+    },
+    {
+        name: 'Детейлинг', image: 'polish', title: 'История ухода\nза автомобилем',
+        text: 'Проверьте, когда клиент приезжал на полировку и какое покрытие выбрал в прошлый раз.',
+        action: 'Открыть клиентов', to: '/app/clients',
+    },
+    {
+        name: 'Ремонт', image: 'repair', title: 'Каждый ремонт\nпод контролем',
+        text: 'Смотрите, какие заказы ждут запчастей и какие машины пора выдавать клиентам.',
+        action: 'На доску заказов', to: '/app/orders',
+    },
+]
+const features = [
+    {icon: 'orders', title: 'Заказы', detail: 'Этапы работ и сроки выдачи'},
+    {icon: 'clients', title: 'Клиенты', detail: 'Контакты и история визитов'},
+    {icon: 'estimate', title: 'Смета', detail: 'Работы, материалы и скидки'},
+    {icon: 'money', title: 'Касса', detail: 'Платежи, расходы и остаток'},
+] as const
+const index = ref(0)
+const slide = computed(() => slides[index.value]!)
+function step(delta: number) {
+    index.value = (index.value + delta + slides.length) % slides.length
+}
+let start = 0
+function swipe(event: TouchEvent) {
+    const dx = (event.changedTouches[0]?.clientX ?? start) - start
+    if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1)
+}
 </script>
 
 <template>
-    <div class="landing">
-        <header class="landing__nav">
-            <NuxtLink to="/" class="landing__brand">
-                <BrandMark size="lg" />
-                <img
-                    class="landing__brand-word"
-                    :src="ASSET_SLOTS.logoWord"
-                    :alt="BRAND.name"
-                    width="160"
-                    height="48"
-                >
-            </NuxtLink>
-            <div class="landing__nav-actions">
-                <NuxtLink to="/app" class="landing__link">Войти</NuxtLink>
-                <NuxtLink to="/app" class="landing__cta landing__cta_sm">Открыть рабочее место</NuxtLink>
-            </div>
+    <main class="landing">
+        <header>
+            <NuxtLink to="/"><BrandMark /></NuxtLink>
+            <nav>
+                <a href="#how">Возможности</a>
+                <a href="#directions">Для кого</a>
+                <a href="#faq">Вопросы</a>
+            </nav>
+            <NuxtLink to="/app" class="entry">Войти в кабинет <Glyph name="up" /></NuxtLink>
         </header>
-
-        <section class="landing__hero">
-            <div class="landing__hero-copy">
-                <p class="landing__eyebrow">Для мастерских и сервиса</p>
-                <h1 class="landing__title">{{ BRAND.name }}</h1>
-                <p class="landing__lead">
-                    Клиенты, заказы и касса в одном месте — без таблиц, чатов и потерянных листков.
-                </p>
-                <div class="landing__actions">
-                    <NuxtLink to="/app" class="landing__cta">Начать бесплатно</NuxtLink>
-                    <a href="#how" class="landing__ghost">Как это устроено</a>
-                </div>
+        <section id="directions" class="showcase" aria-label="Решения для мастерских"
+            @touchstart.passive="start = $event.touches[0]?.clientX ?? 0" @touchend.passive="swipe"
+            @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
+            <img v-for="(item, i) in slides" :key="item.image" :class="{visible: index === i}"
+                :src="'/brand/' + item.image + '.jpg'" alt="" :fetchpriority="i ? 'low' : 'high'">
+            <div class="showcase-copy" aria-live="polite">
+                <h1>{{ slide.title }}</h1>
+                <p>{{ slide.text }}</p>
+                <NuxtLink class="cta" :to="slide.to">{{ slide.action }} <Glyph name="arrow" /></NuxtLink>
             </div>
-
-            <GlassSlot
-                class="landing__hero-art"
-                :src="ASSET_SLOTS.heroBanner"
-                alt="Рабочее место Наряд"
-                label="Загрузка баннера…"
-                aspect="5 / 4"
-                rounded="xl"
-            />
-        </section>
-
-        <section id="how" class="landing__section">
-            <h2 class="landing__section-title">Одно рабочее место вместо пяти тетрадок</h2>
-            <p class="landing__section-lead">
-                Заявка → смета → заказ → деньги. Всё на виду, как в банковском приложении — только для вашей мастерской.
-            </p>
-
-            <div class="landing__features">
-                <article class="landing__feature">
-                    <GlassSlot
-                        :src="ASSET_SLOTS.featureOrders"
-                        alt="Заказы"
-                        aspect="1 / 1"
-                        rounded="lg"
-                    />
-                    <h3>Заказы по статусам</h3>
-                    <p>От заявки до выдачи — доска без лишних колонок и «стадий ради стадий».</p>
-                </article>
-                <article class="landing__feature">
-                    <GlassSlot
-                        :src="ASSET_SLOTS.featureClients"
-                        alt="Клиенты"
-                        aspect="1 / 1"
-                        rounded="lg"
-                    />
-                    <h3>Клиенты с историей</h3>
-                    <p>Телефон, заметки и прошлые работы — чтобы не спрашивать одно и то же снова.</p>
-                </article>
-                <article class="landing__feature">
-                    <GlassSlot
-                        :src="ASSET_SLOTS.featureMoney"
-                        alt="Касса"
-                        aspect="1 / 1"
-                        rounded="lg"
-                    />
-                    <h3>Касса без Excel</h3>
-                    <p>Приходы, расходы и остаток — коротко и понятно в конце дня.</p>
-                </article>
+            <div class="switcher">
+                <button v-for="(item, i) in slides" :key="item.name" :aria-pressed="index === i"
+                    @click="index = i">{{ item.name }}</button>
+            </div>
+            <div class="arrows">
+                <button aria-label="Предыдущий слайд" @click="step(-1)"><Glyph name="back" /></button>
+                <button aria-label="Следующий слайд" @click="step(1)"><Glyph name="next" /></button>
             </div>
         </section>
 
-        <section class="landing__section landing__section_tight">
-            <div class="landing__panel">
-                <div>
-                    <h2 class="landing__section-title">Готово к демо уже сейчас</h2>
-                    <p class="landing__section-lead">
-                        Локальные демо-данные. База и команда подключатся позже — интерфейс уже можно прощупать.
-                    </p>
-                </div>
-                <NuxtLink to="/app" class="landing__cta">Открыть «Сегодня»</NuxtLink>
+        <section id="how">
+            <h2>Инструменты мастерской</h2>
+            <div class="tools">
+                <NuxtLink v-for="item in features" :key="item.icon" :to="'/app/' + item.icon">
+                    <Glyph :name="item.icon" /><Glyph name="up" />
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.detail }}</p>
+                </NuxtLink>
             </div>
         </section>
-
-        <footer class="landing__foot">
-            <span>{{ BRAND.name }}</span>
-            <span class="landing__foot-muted">рабочее место для заказов</span>
-        </footer>
-    </div>
+        <section id="faq">
+            <h2>Частые вопросы</h2>
+            <details><summary>Как начать работу?</summary>
+                <p>Откройте кабинет. Можно сразу вести свою мастерскую или сначала посмотреть пример с чужими заказами — его потом убирают в настройках.</p>
+            </details>
+            <details><summary>Где хранятся данные?</summary>
+                <p>В этом браузере на компьютере или телефоне. Регистрация не нужна. Перед сменой устройства скачайте копию в настройках.</p>
+            </details>
+            <details><summary>Можно ли работать с другими услугами?</summary>
+                <p>Да. Вы сами указываете работы, сроки и материалы. Название мастерской и ссылки на поставщиков можно изменить в настройках.</p>
+            </details>
+        </section>
+        <footer><BrandMark /><NuxtLink class="entry" to="/app">Открыть кабинет <Glyph name="arrow" /></NuxtLink></footer>
+    </main>
 </template>
 
 <style lang="scss">
-@use '@/assets/styles/pages/landing' as *;
+@use '@/assets/styles/pages/landing';
 </style>

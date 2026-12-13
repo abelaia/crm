@@ -1,11 +1,1 @@
-@use '../shared' as *;
-
-.layout-marketing {
-    min-height: 100dvh;
-    color: var(--color-ink);
-    background:
-        radial-gradient(900px 480px at 12% -8%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 60%),
-        radial-gradient(700px 420px at 100% 0%, color-mix(in srgb, var(--color-sand) 18%, transparent), transparent 55%),
-        linear-gradient(180deg, #f4fbf7 0%, var(--color-ground) 42%, #eaf5ee 100%);
-    overflow-x: clip;
-}
+.layout-marketing { min-height: 100dvh; }

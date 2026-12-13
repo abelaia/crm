@@ -1,53 +1,24 @@
 <script setup lang="ts">
 import {PAGE_META} from '@/constants/navigation'
-
+import {todayLabel} from '~/utils/format'
 const route = useRoute()
 const ui = useUiStore()
-const settings = useSettingsStore()
-
-const meta = computed(() => {
-    const entries = Object.entries(PAGE_META).sort((a, b) => b[0].length - a[0].length)
-    const hit = entries.find(([path]) =>
-        path === '/app' ? route.path === '/app' : route.path.startsWith(path),
-    )
-    return hit?.[1] ?? {title: 'Наряд', lead: ''}
-})
-
-const lead = computed(() => {
-    const shop = settings.shopName
-    return meta.value.lead ? `${shop} · ${meta.value.lead}` : shop
-})
+const title = computed(() => PAGE_META[route.path.split('/').slice(0, 3).join('/')]?.title ?? 'Наряд')
 </script>
 
 <template>
     <header class="app-topbar">
-        <div class="app-topbar__copy">
-            <h1 class="app-topbar__title">{{ meta.title }}</h1>
-            <p class="app-topbar__lead">{{ lead }}</p>
-        </div>
-        <div class="app-topbar__actions">
-            <div class="app-topbar__search-wrap">
-                <button
-                    type="button"
-                    class="app-topbar__btn app-topbar__btn_ghost"
-                    @click="ui.toggleSearch()"
-                >
-                    Поиск
-                    <kbd class="app-topbar__kbd">Ctrl K</kbd>
-                </button>
-                <GlobalSearch />
-            </div>
-            <button
-                type="button"
-                class="app-topbar__btn app-topbar__btn_primary"
-                @click="ui.openJob()"
-            >
-                Новый заказ
-            </button>
-        </div>
+        <NuxtLink to="/" aria-label="На главную"><img src="/favicon.svg" width="30" alt=""></NuxtLink>
+        <h1>{{ title }}</h1>
+        <span v-if="route.path === '/app'">{{ todayLabel() }}</span>
+        <button class="find" aria-label="Поиск" @click="ui.toggleSearch()">
+            <Glyph name="search" /><span>Поиск</span><kbd>Ctrl K</kbd>
+        </button>
+        <GlobalSearch />
+        <button class="cta" aria-label="Новый заказ" @click="ui.openJob()"><Glyph name="plus" /><span>Новый заказ</span></button>
     </header>
 </template>
 
 <style lang="scss">
-@use '@/assets/styles/components/app-topbar' as *;
+@use '@/assets/styles/components/app-topbar';
 </style>

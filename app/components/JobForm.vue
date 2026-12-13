@@ -36,6 +36,7 @@ function submit() {
         amount: Number(amount.value) || 0,
         due: due.value,
         materials: materials.value,
+        estimate: props.job?.id ? undefined : props.prefill?.estimate,
     })
     if (!saved) {
         error.value = 'Укажите название и клиента'

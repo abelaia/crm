@@ -45,7 +45,7 @@ const filtered = computed(() => {
             <ul class="page-clients__list stagger">
                 <li v-for="{client, stats} in filtered" :key="client.id">
                     <NuxtLink :to="`/app/clients/${client.id}`" class="page-clients__row">
-                        <span class="page-clients__who">
+                        <span class="page-clients__who" :data-initial="client.name.slice(0, 1).toUpperCase()">
                             <span class="page-clients__name">{{ client.name }}</span>
                             <span v-if="client.note" class="page-clients__note">{{ client.note }}</span>
                         </span>
@@ -56,7 +56,7 @@ const filtered = computed(() => {
                 </li>
             </ul>
             <p v-if="!filtered.length" class="page-clients__empty">
-                Никого не нашли. Добавьте первого клиента.
+                {{ query ? 'Никого не нашли по запросу.' : 'Пока никого нет. Когда клиент позвонит — запишите имя и телефон.' }}
             </p>
         </div>
     </div>

@@ -13,6 +13,7 @@ const jobId = computed(() => String(route.params.id))
 const job = computed(() => store.getJob(jobId.value))
 const paid = computed(() => (job.value ? store.paidForJob(job.value.id) : 0))
 const debt = computed(() => (job.value ? store.jobDebt(job.value.id) : 0))
+const overpay = computed(() => (job.value ? store.jobOverpay(job.value.id) : 0))
 const money = computed(() => (job.value ? store.moneyForJob(job.value.id) : []))
 
 function onStatus(event: Event) {
@@ -63,11 +64,34 @@ function printJob() {
             <div class="page-detail__meta">
                 <span class="page-detail__amount">{{ formatMoney(job.amount) }}</span>
                 <span>до {{ formatDay(job.due) }}</span>
-                <span>{{ JOB_STATUS_LABELS[job.status] }}</span>
+                <span>этап: {{ JOB_STATUS_LABELS[job.status] }}</span>
                 <span>оплачено {{ formatMoney(paid) }}</span>
-                <span v-if="debt">долг {{ formatMoney(debt) }}</span>
+                <span v-if="debt">к получению {{ formatMoney(debt) }}</span>
+                <span v-if="overpay">переплата {{ formatMoney(overpay) }}</span>
             </div>
-            <p v-if="job.materials" class="page-detail__lead page-detail__materials">
+            <section v-if="job.estimate?.lines?.length" class="page-detail__estimate print-job">
+                <h3 class="page-detail__panel-title">Смета · версия {{ job.estimate.version }}</h3>
+                <table class="page-detail__table">
+                    <thead>
+                        <tr>
+                            <th>Позиция</th>
+                            <th>Кол-во</th>
+                            <th>Цена</th>
+                            <th>Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="line in job.estimate.lines" :key="line.id">
+                            <td>{{ line.title }}</td>
+                            <td>{{ line.qty }} {{ line.unit }}</td>
+                            <td>{{ formatMoney(line.price) }}</td>
+                            <td>{{ formatMoney(line.sum) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="page-detail__lead">Скидка {{ job.estimate.discountPercent }}% · итог {{ formatMoney(job.estimate.total) }}</p>
+            </section>
+            <p v-else-if="job.materials" class="page-detail__lead page-detail__materials">
                 {{ job.materials }}
             </p>
             <label class="ui-field page-detail__status no-print" style="margin-top: 1rem; margin-bottom: 0; max-width: 16rem">

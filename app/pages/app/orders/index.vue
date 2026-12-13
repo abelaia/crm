@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import {isOverdue} from '~/utils/dates'
 import {JOB_STATUSES, type JobStatus} from '@/constants/jobs'
 import type {Job} from '~/stores/workspace'
 
 const store = useWorkspaceStore()
-const ui = useUiStore()
 const toast = useToastStore()
+const lateOnly = ref(false)
 const query = ref('')
 const dragJobId = ref<string | null>(null)
 
@@ -17,6 +18,7 @@ const filteredBoard = computed(() => {
         done: [],
     }
     for (const job of store.jobs) {
+        if (lateOnly.value && !isOverdue(job.due, job.status === 'done')) continue
         if (q) {
             const hit = job.title.toLowerCase().includes(q)
                 || job.clientName.toLowerCase().includes(q)
@@ -57,7 +59,9 @@ function onDrop(status: JobStatus, event: DragEvent) {
                     autocomplete="off"
                 >
             </label>
-            <UiButton variant="quiet" @click="ui.openJob()">Новый заказ</UiButton>
+            <button class="late-filter" :aria-pressed="lateOnly" @click="lateOnly = !lateOnly">
+                <Glyph name="date" /> Просрочено · {{ store.overdueJobs.length }}
+            </button>
         </div>
         <p class="page-orders__hint">Перетащите карточку в другую колонку или смените статус внизу карточки.</p>
         <div class="page-orders__board">
@@ -87,7 +91,7 @@ function onDrop(status: JobStatus, event: DragEvent) {
                         v-if="!filteredBoard[column.value].length"
                         class="page-orders__empty"
                     >
-                        {{ query ? 'Нет совпадений' : 'Пусто' }}
+                        {{ query || lateOnly ? 'Нет совпадений' : 'Сюда попадут заказы. Новый заказ — кнопка сверху.' }}
                     </p>
                 </div>
             </section>

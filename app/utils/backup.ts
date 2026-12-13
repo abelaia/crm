@@ -1,7 +1,10 @@
 import {JOB_STATUSES} from '@/constants/jobs'
 import type {JobStatus} from '@/constants/jobs'
 import type {Client, Job, JobNote, MoneyRow} from '@/stores/workspace'
+import type {EstimateSnapshot} from '@/utils/estimateMath'
+import {ESTIMATE_SNAPSHOT_VERSION, lineSum} from '@/utils/estimateMath'
 import {clampAmount, isSafeId, parseIsoDate, sanitizeText} from '@/utils/sanitize'
+import {ESTIMATE_LINE_KINDS} from '@/constants/estimate'
 
 export const BACKUP_MAX_BYTES = 2 * 1024 * 1024
 export const BACKUP_MAX_CLIENTS = 5_000
@@ -22,6 +25,45 @@ function parseClient(raw: unknown): Client | null {
         name,
         phone: sanitizeText(String(row.phone ?? ''), 40),
         note: sanitizeText(String(row.note ?? ''), 500),
+    }
+}
+
+function parseEstimateSnapshot(raw: unknown): EstimateSnapshot | null {
+    if (!raw || typeof raw !== 'object') return null
+    const row = raw as Record<string, unknown>
+    if (!Array.isArray(row.lines)) return null
+    const kinds = new Set(ESTIMATE_LINE_KINDS.map(item => item.value))
+    const lines = row.lines.flatMap((item) => {
+        if (!item || typeof item !== 'object') return []
+        const line = item as Record<string, unknown>
+        const kind = kinds.has(line.kind as never) ? line.kind as EstimateSnapshot['lines'][number]['kind'] : null
+        const title = sanitizeText(String(line.title ?? ''), 120)
+        if (!kind || !title) return []
+        const qty = Number(line.qty) || 0
+        const price = clampAmount(line.price)
+        return [{
+            id: typeof line.id === 'string' ? line.id.slice(0, 64) : 'e_legacy',
+            kind,
+            title,
+            unit: sanitizeText(String(line.unit ?? 'шт'), 12) || 'шт',
+            qty,
+            price,
+            sum: clampAmount(line.sum) || lineSum(qty, price),
+        }]
+    })
+    const subtotal = clampAmount(row.subtotal) || lines.reduce((sum, line) => sum + line.sum, 0)
+    const discountPercent = Math.min(100, Math.max(0, Number(row.discountPercent) || 0))
+    const discountAmount = clampAmount(row.discountAmount)
+    const total = clampAmount(row.total)
+    return {
+        version: Number(row.version) || ESTIMATE_SNAPSHOT_VERSION,
+        title: sanitizeText(String(row.title ?? 'Смета'), 120) || 'Смета',
+        discountPercent,
+        subtotal,
+        discountAmount,
+        total,
+        lines,
+        createdAt: parseIsoDate(row.createdAt) || parseIsoDate(new Date().toISOString().slice(0, 10))!,
     }
 }
 
@@ -48,6 +90,7 @@ function parseJob(raw: unknown, clients: Map<string, Client>): Job | null {
         due,
         materials: sanitizeText(String(row.materials ?? ''), 800),
         createdAt,
+        estimate: parseEstimateSnapshot(row.estimate),
     }
 }
 
@@ -121,7 +164,6 @@ export function parseWorkspaceBackup(raw: string) {
         clients.push(client)
         clientMap.set(client.id, client)
     }
-    if (!clients.length) throw new Error('no_clients')
 
     const jobs: Job[] = []
     const jobIds = new Set<string>()

@@ -1,117 +1,27 @@
 @use '../shared' as *;
-
 .app-topbar {
-    $self: &;
-
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.5rem;
-    min-height: $topbar-height;
-    padding: 1.25rem 1.5rem 1rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--color-line) 65%, transparent);
-    background: color-mix(in srgb, var(--color-sheet) 55%, transparent);
-    backdrop-filter: blur(10px);
-
-    &__copy {
-        min-width: 0;
+    display: flex; align-items: center; gap: 14px;
+    margin: 26px auto;
+    width: min(calc(100% - 2 * clamp(24px, 3vw, 56px)), $content-max-width);
+    > a { display: none; }
+    h1 { font-size: 32px; font-weight: 640; letter-spacing: -.045em; }
+    > span { color: var(--color-muted); font-size: 14px; margin-top: 6px; }
+    .find {
+        margin-left: auto; display: flex; gap: 10px; align-items: center;
+        font-size: 14px; background: var(--color-sheet); color: var(--color-muted);
+        border-radius: 12px; height: 44px; padding: 0 12px;
+        &:hover { background: var(--color-sheet-raised); }
+        kbd { font: inherit; font-size: 12px; border: 1px solid var(--color-line); border-radius: 6px; padding: 2px 6px; margin-left: 48px; }
     }
-
-    &__title {
-        font-size: var(--font-size-2xl);
-        font-weight: 650;
-        letter-spacing: var(--letter-spacing-tight);
-        line-height: var(--line-height-tight);
-    }
-
-    &__lead {
-        margin-top: 0.25rem;
-        color: var(--color-muted);
-        font-size: var(--font-size-sm);
-    }
-
-    &__actions {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        flex-shrink: 0;
-    }
-
-    &__search-wrap {
-        position: relative;
-    }
-
-    &__kbd {
-        margin-left: 0.5rem;
-        padding: 0.1rem 0.35rem;
-        border-radius: $radius-6;
-        border: 1px solid var(--color-line);
-        background: var(--color-sheet);
-        color: var(--color-faint);
-        font-size: 0.65rem;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-    }
-
-    &__btn {
-        height: 2.5rem;
-        padding: 0 1rem;
-        border-radius: $radius-10;
-        font-weight: 560;
-        transition:
-            background $duration $ease-out,
-            color $duration $ease-out,
-            box-shadow $duration $ease-out,
-            transform $duration-fast $ease-out,
-            opacity $duration $ease-out;
-
-        &_ghost {
-            color: var(--color-ink-soft);
-            background: transparent;
-            border: 1px solid var(--color-line);
-
-            @include hover {
-                &:not(:disabled) {
-                    background: var(--color-sheet-raised);
-                    color: var(--color-ink);
-                }
-            }
-
-            &:disabled {
-                opacity: 0.45;
-                cursor: not-allowed;
-            }
-        }
-
-        &_primary {
-            color: var(--color-sheet-raised);
-            background: var(--color-accent);
-            box-shadow: 0 8px 18px color-mix(in srgb, var(--color-accent) 22%, transparent);
-
-            @include hover {
-                background: var(--color-accent-hover);
-                transform: translateY(-1px);
-            }
-
-            &:active {
-                background: var(--color-accent-pressed);
-                transform: translateY(0);
-            }
-        }
-    }
-
+    @media (max-width: 1080px) { > span { display: none; } }
     @media (max-width: $tablet) {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 1rem;
-        gap: 1rem;
-
-        #{$self}__actions {
-            justify-content: stretch;
-        }
-
-        #{$self}__btn {
-            flex: 1;
-        }
+        width: calc(100% - 32px); margin: 18px auto;
+        > a { display: block; }
+    }
+    @media (max-width: 640px) {
+        gap: 8px;
+        h1 { font-size: 23px; }
+        .find kbd, button span { display: none; }
+        .cta { padding: 0 12px; }
     }
 }

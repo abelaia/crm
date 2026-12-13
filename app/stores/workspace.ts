@@ -2,6 +2,8 @@ import type {JobStatus} from '@/constants/jobs'
 import {parseStoredWorkspace, parseWorkspaceBackup} from '@/utils/backup'
 import {compareIso, inMoneyPeriod, isOverdue} from '@/utils/dates'
 import {createId, shiftIso, todayIso} from '@/utils/id'
+import type {EstimateSnapshot} from '@/utils/estimateMath'
+import {jobDebt as calcDebt, jobOverpay as calcOverpay, paidTowardJob, paymentFitsJob} from '@/utils/settlement'
 import {clampAmount, isSafeId, parseIsoDate, sanitizePhone, sanitizeText} from '@/utils/sanitize'
 import {JOB_STATUSES} from '@/constants/jobs'
 
@@ -24,6 +26,7 @@ export interface Job {
     due: string
     materials: string
     createdAt: string
+    estimate?: EstimateSnapshot | null
 }
 
 export interface MoneyRow {
@@ -47,11 +50,12 @@ export type ClientInput = Omit<Client, 'id'> & {id?: string}
 export type JobInput = Omit<Job, 'id' | 'clientName' | 'createdAt'> & {
     id?: string
     createdAt?: string
+    estimate?: EstimateSnapshot | null
 }
 export type MoneyInput = Omit<MoneyRow, 'id'> & {id?: string}
 
 const STORAGE_KEY = 'nit-workspace-v1'
-const EXPORT_VERSION = 1
+export const WORKSPACE_FORMAT = 2
 
 function buildSeed() {
     const clients: Client[] = [
@@ -142,32 +146,54 @@ function buildSeed() {
     return {clients, jobs, money}
 }
 
+function emptyState() {
+    return {clients: [] as Client[], jobs: [] as Job[], money: [] as MoneyRow[]}
+}
+
 function loadState() {
-    const seed = buildSeed()
-    if (!import.meta.client) return structuredClone(seed)
+    if (!import.meta.client) return {data: emptyState(), persist: false, error: ''}
 
     try {
         const raw = localStorage.getItem(STORAGE_KEY)
-        if (!raw) return structuredClone(seed)
-        return parseStoredWorkspace(raw)
+        if (!raw) return {data: emptyState(), persist: true, error: ''}
+        return {data: parseStoredWorkspace(raw), persist: true, error: ''}
     }
     catch {
-        return structuredClone(seed)
+        return {
+            data: emptyState(),
+            persist: false,
+            error: 'Не удалось прочитать сохранённую базу. Файл в браузере не перезаписан — скачайте копию или исправьте JSON.',
+        }
     }
 }
 
 export const useWorkspaceStore = defineStore('workspace', () => {
     const initial = loadState()
-    const clients = ref<Client[]>(initial.clients)
-    const jobs = ref<Job[]>(initial.jobs)
-    const money = ref<MoneyRow[]>(initial.money)
+    const clients = ref<Client[]>(initial.data.clients)
+    const jobs = ref<Job[]>(initial.data.jobs)
+    const money = ref<MoneyRow[]>(initial.data.money)
+    const persistEnabled = ref(initial.persist)
+    const loadError = ref(initial.error)
+    const lastMoneyError = ref('')
     const globalQuery = ref('')
+
+    function hydrateFromStorage() {
+        if (!import.meta.client) return
+        const loaded = loadState()
+        clients.value = loaded.data.clients
+        jobs.value = loaded.data.jobs
+        money.value = loaded.data.money
+        persistEnabled.value = loaded.persist
+        loadError.value = loaded.error
+    }
 
     if (import.meta.client) {
         watch(
             [clients, jobs, money],
             () => {
+                if (!persistEnabled.value) return
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    version: WORKSPACE_FORMAT,
                     clients: clients.value,
                     jobs: jobs.value,
                     money: money.value,
@@ -217,9 +243,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     const moneyByJob = computed(() => {
         const map = new Map<string, number>()
-        for (const row of money.value) {
-            if (!row.jobId || row.kind !== 'in') continue
-            map.set(row.jobId, (map.get(row.jobId) || 0) + row.amount)
+        for (const job of jobs.value) {
+            map.set(job.id, paidTowardJob(money.value, job.id))
         }
         return map
     })
@@ -240,7 +265,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     )
 
     const totalReceivable = computed(() =>
-        openJobs.value.reduce((sum, job) => sum + jobDebt(job.id), 0),
+        jobs.value.reduce((sum, job) => sum + jobDebt(job.id), 0),
     )
 
     function getClient(id: string) {
@@ -275,7 +300,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     function jobDebt(jobId: string) {
         const job = getJob(jobId)
         if (!job) return 0
-        return Math.max(0, job.amount - paidForJob(jobId))
+        return calcDebt(job.amount, paidForJob(jobId))
+    }
+
+    function jobOverpay(jobId: string) {
+        const job = getJob(jobId)
+        if (!job) return 0
+        return calcOverpay(job.amount, paidForJob(jobId))
     }
 
     function clientStats(clientId: string) {
@@ -368,6 +399,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             job.amount = amount
             job.due = due
             job.materials = materials
+            if (input.estimate !== undefined) job.estimate = input.estimate
             return job
         }
 
@@ -381,6 +413,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             due,
             materials,
             createdAt: parseIsoDate(input.createdAt) || todayIso(),
+            estimate: input.estimate ?? null,
         }
         jobs.value.unshift(job)
         return job
@@ -399,9 +432,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
 
     function saveMoney(input: MoneyInput) {
+        lastMoneyError.value = ''
         const label = sanitizeText(input.label, 160)
         const amount = clampAmount(input.amount)
-        if (!label || !amount) return null
+        if (!label || !amount) {
+            lastMoneyError.value = 'Укажите название и сумму'
+            return null
+        }
         const kind = input.kind === 'out' ? 'out' : 'in'
         const at = parseIsoDate(input.at) || todayIso()
 
@@ -411,6 +448,15 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         let clientId = input.clientId && isSafeId(input.clientId, 'c') ? input.clientId : undefined
         if (!clientId && jobId) clientId = getJob(jobId)?.clientId
         if (clientId && !getClient(clientId)) clientId = undefined
+
+        if (kind === 'in' && jobId) {
+            const job = getJob(jobId)
+            const already = paidTowardJob(money.value, jobId, input.id)
+            if (job && !paymentFitsJob(job.amount, already, amount)) {
+                lastMoneyError.value = 'Нельзя внести больше, чем осталось получить по заказу'
+                return null
+            }
+        }
 
         if (input.id) {
             if (!isSafeId(input.id, 'm')) return null
@@ -442,16 +488,39 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         money.value = money.value.filter(m => m.id !== id)
     }
 
+    const isEmpty = computed(() =>
+        !clients.value.length && !jobs.value.length && !money.value.length,
+    )
+
     function resetDemo() {
+        persistEnabled.value = true
+        loadError.value = ''
         const seed = buildSeed()
         clients.value = structuredClone(seed.clients)
         jobs.value = structuredClone(seed.jobs)
         money.value = structuredClone(seed.money)
+        const settingsStore = useSettingsStore()
+        settingsStore.setWorkspaceMode('demo')
+        if (!settingsStore.shopName || settingsStore.shopName === 'Мастерская') {
+            settingsStore.setShopName('Ателье (пример)')
+        }
+    }
+
+    function startLive(shop?: string) {
+        persistEnabled.value = true
+        loadError.value = ''
+        clients.value = []
+        jobs.value = []
+        money.value = []
+        const settingsStore = useSettingsStore()
+        settingsStore.setWorkspaceMode('live')
+        settingsStore.showGuide()
+        if (shop?.trim()) settingsStore.setShopName(shop)
     }
 
     function exportBackup() {
         return JSON.stringify({
-            version: EXPORT_VERSION,
+            version: WORKSPACE_FORMAT,
             exportedAt: new Date().toISOString(),
             clients: clients.value,
             jobs: jobs.value,
@@ -461,9 +530,12 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     function importBackup(raw: string) {
         const parsed = parseWorkspaceBackup(raw)
+        persistEnabled.value = true
+        loadError.value = ''
         clients.value = parsed.clients
         jobs.value = parsed.jobs
         money.value = parsed.money
+        useSettingsStore().setWorkspaceMode('live')
     }
 
     return {
@@ -488,6 +560,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         moneyForJob,
         paidForJob,
         jobDebt,
+        jobOverpay,
+        persistEnabled,
+        loadError,
+        lastMoneyError,
+        hydrateFromStorage,
         clientStats,
         searchAll,
         saveClient,
@@ -497,7 +574,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         removeJob,
         saveMoney,
         removeMoney,
+        isEmpty,
         resetDemo,
+        startLive,
         exportBackup,
         importBackup,
         // legacy aliases

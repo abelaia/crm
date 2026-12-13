@@ -1,41 +1,33 @@
-// Наряд — clear bank-green: mint air, emerald action, soft sand accent
-// Avoids muddy olive / grey-green sludge
 :root {
-    --color-ground: #eef8f4;
-    --color-ground-deep: #d8f0e6;
-    --color-sheet: #f6fcf9;
-    --color-sheet-raised: #ffffff;
-    --color-ink: #10241a;
-    --color-ink-soft: #2f4a3b;
-    --color-muted: #5b7466;
-    --color-faint: #8aa093;
-    --color-line: #cfe3d7;
-    --color-line-soft: #e3f0e8;
-
-    /* Clear emerald — cool mint undertone, not grass/olive */
-    --color-accent: #0f9f6e;
-    --color-accent-hover: #0b8a5e;
-    --color-accent-pressed: #09734f;
-    --color-accent-soft: #e3f8f0;
-    --color-accent-ring: color-mix(in srgb, var(--color-accent) 28%, transparent);
-    --color-accent-mist: color-mix(in srgb, var(--color-accent) 14%, transparent);
-
-    /* Warm sand — secondary, sparingly */
-    --color-sand: #d2b36a;
-    --color-sand-soft: #f7f1e3;
-
-    --color-good: #0f9f6e;
-    --color-good-soft: #e3f8f0;
-    --color-warn: #c4892d;
-    --color-warn-soft: #f8efdf;
-    --color-bad: #c4574d;
-    --color-bad-soft: #f8e9e7;
-
-    /* Glass */
-    --glass-bg: color-mix(in srgb, #ffffff 66%, transparent);
-    --glass-bg-strong: color-mix(in srgb, #ffffff 82%, transparent);
-    --glass-border: color-mix(in srgb, #ffffff 58%, var(--color-line));
-    --glass-shine: color-mix(in srgb, #ffffff 74%, transparent);
+    color-scheme: dark;
+    --color-ground: #101113;
+    --color-ground-deep: #161719;
+    --color-sheet: #1a1c20;
+    --color-sheet-raised: #24262b;
+    --color-ink: #f7f8f9;
+    --color-ink-soft: #d3d5da;
+    --color-muted: #a7abb4;
+    --color-faint: #999fa9;
+    --color-line: #393c41;
+    --color-line-soft: #303238;
+    --color-accent: #c1fa63;
+    --color-accent-hover: #d3ff8f;
+    --color-accent-pressed: #a1de44;
+    --color-accent-soft: #2b3823;
+    --color-accent-ring: #bef96245;
+    --color-accent-mist: #bef96218;
+    --color-sand: #ffce84;
+    --color-sand-soft: #392e23;
+    --color-good: #6ae3b6;
+    --color-good-soft: #19362f;
+    --color-warn: #ffca76;
+    --color-warn-soft: #3a3021;
+    --color-bad: #ff918c;
+    --color-bad-soft: #412628;
+    --glass-bg: var(--color-sheet);
+    --glass-bg-strong: var(--color-sheet-raised);
+    --glass-border: var(--color-line-soft);
+    --glass-shine: transparent;
 
     --font-family: 'Onest', system-ui, sans-serif;
     --font-display: 'Onest', system-ui, sans-serif;
@@ -52,7 +44,7 @@
     --line-height-body: 1.5;
     --letter-spacing-tight: -0.025em;
 
-    --selection-bg: color-mix(in srgb, var(--color-accent) 22%, white);
+    --selection-bg: color-mix(in srgb, var(--color-accent) 32%, transparent);
     --scrollbar-thumb: color-mix(in srgb, var(--color-ink) 20%, transparent);
     --scrollbar-thumb-hover: color-mix(in srgb, var(--color-ink) 36%, transparent);
 

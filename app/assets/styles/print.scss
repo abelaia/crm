@@ -1,4 +1,14 @@
 @media print {
+    :root {
+        color-scheme: light;
+        --color-sheet: white;
+        --color-sheet-raised: white;
+        --color-ink: black;
+        --color-ink-soft: black;
+        --color-muted: #333;
+        --color-accent: black;
+    }
+    .layout-default { display: block !important; }
     .app-sidebar,
     .app-topbar,
     .page-detail__nav,

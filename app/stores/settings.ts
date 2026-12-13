@@ -3,6 +3,7 @@ import {createId} from '@/utils/id'
 import {isSafeId, sanitizeHttpUrl, sanitizeText} from '@/utils/sanitize'
 
 export type MoneyPeriod = 'month' | 'week' | 'all'
+export type WorkspaceMode = 'unset' | 'live' | 'demo'
 
 export interface CustomLink {
     id: string
@@ -16,6 +17,8 @@ export interface AppSettings {
     moneyPeriod: MoneyPeriod
     hiddenLinkIds: string[]
     customLinks: CustomLink[]
+    workspaceMode: WorkspaceMode
+    guideDismissed: boolean
 }
 
 const STORAGE_KEY = 'nit-settings-v1'
@@ -26,6 +29,8 @@ const defaults: AppSettings = {
     moneyPeriod: 'month',
     hiddenLinkIds: [],
     customLinks: [],
+    workspaceMode: 'unset',
+    guideDismissed: false,
 }
 
 function parseCustomLink(raw: unknown): CustomLink | null {
@@ -54,11 +59,16 @@ function load(): AppSettings {
         const customLinks = Array.isArray(parsed.customLinks)
             ? parsed.customLinks.map(parseCustomLink).filter((item): item is CustomLink => Boolean(item)).slice(0, MAX_CUSTOM_LINKS)
             : []
+        const workspaceMode: WorkspaceMode = parsed.workspaceMode === 'live' || parsed.workspaceMode === 'demo'
+            ? parsed.workspaceMode
+            : 'unset'
         return {
             shopName: sanitizeText(String(parsed.shopName ?? ''), 80) || defaults.shopName,
             moneyPeriod: period,
             hiddenLinkIds,
             customLinks,
+            workspaceMode,
+            guideDismissed: Boolean(parsed.guideDismissed),
         }
     }
     catch {
@@ -72,14 +82,33 @@ export const useSettingsStore = defineStore('settings', () => {
     const moneyPeriod = ref<MoneyPeriod>(initial.moneyPeriod)
     const hiddenLinkIds = ref<string[]>(initial.hiddenLinkIds)
     const customLinks = ref<CustomLink[]>(initial.customLinks)
+    const workspaceMode = ref<WorkspaceMode>(initial.workspaceMode)
+    const guideDismissed = ref(initial.guideDismissed)
+
+    const persistEnabled = ref(false)
+
+    function hydrateFromStorage() {
+        if (!import.meta.client) return
+        const loaded = load()
+        shopName.value = loaded.shopName
+        moneyPeriod.value = loaded.moneyPeriod
+        hiddenLinkIds.value = loaded.hiddenLinkIds
+        customLinks.value = loaded.customLinks
+        workspaceMode.value = loaded.workspaceMode
+        guideDismissed.value = loaded.guideDismissed
+        persistEnabled.value = true
+    }
 
     if (import.meta.client) {
-        watch([shopName, moneyPeriod, hiddenLinkIds, customLinks], () => {
+        watch([shopName, moneyPeriod, hiddenLinkIds, customLinks, workspaceMode, guideDismissed], () => {
+            if (!persistEnabled.value) return
             const payload: AppSettings = {
                 shopName: shopName.value.trim() || defaults.shopName,
                 moneyPeriod: moneyPeriod.value,
                 hiddenLinkIds: hiddenLinkIds.value,
                 customLinks: customLinks.value,
+                workspaceMode: workspaceMode.value,
+                guideDismissed: guideDismissed.value,
             }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
         }, {deep: true})
@@ -134,11 +163,25 @@ export const useSettingsStore = defineStore('settings', () => {
         customLinks.value = customLinks.value.filter(item => item.id !== id)
     }
 
+    function setWorkspaceMode(mode: WorkspaceMode) {
+        workspaceMode.value = mode
+    }
+
+    function dismissGuide() {
+        guideDismissed.value = true
+    }
+
+    function showGuide() {
+        guideDismissed.value = false
+    }
+
     return {
         shopName,
         moneyPeriod,
         hiddenLinkIds,
         customLinks,
+        workspaceMode,
+        guideDismissed,
         visibleLinks,
         setShopName,
         setMoneyPeriod,
@@ -146,5 +189,9 @@ export const useSettingsStore = defineStore('settings', () => {
         showCatalogLink,
         addCustomLink,
         removeCustomLink,
+        setWorkspaceMode,
+        dismissGuide,
+        showGuide,
+        hydrateFromStorage,
     }
 })

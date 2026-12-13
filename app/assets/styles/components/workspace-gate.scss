@@ -1,0 +1,86 @@
+.gate {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background:
+        linear-gradient(160deg, #090c10ee 20%, #090c10cc 55%, #090c10ee),
+        url('/brand/car.jpg') center 40% / cover;
+    backdrop-filter: blur(10px);
+
+    &__panel {
+        width: min(32rem, 100%);
+        padding: 28px 28px 24px;
+        border-radius: 22px;
+        background: #1a1c20ee;
+        border: 1px solid #ffffff14;
+        box-shadow: 0 24px 80px #00000080;
+    }
+
+    &__eyebrow {
+        margin: 0 0 8px;
+        color: var(--color-accent);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    h2 {
+        margin: 0 0 10px;
+        font-size: clamp(26px, 4vw, 34px);
+        font-weight: 620;
+        letter-spacing: -0.04em;
+        line-height: 1.15;
+    }
+
+    &__lead {
+        margin: 0 0 22px;
+        color: var(--color-muted);
+        line-height: 1.45;
+        font-size: 15px;
+    }
+
+    &__field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 22px;
+        font-size: 13px;
+        color: var(--color-muted);
+
+        input {
+            height: 46px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 12px;
+            background: #232729;
+            color: var(--color-ink);
+            font-size: 16px;
+        }
+    }
+
+    &__actions {
+        display: grid;
+        gap: 8px;
+    }
+
+    &__cta,
+    &__ghost {
+        height: 48px;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+    &__cta {
+        background: var(--color-accent);
+        color: #111;
+    }
+
+    &__ghost {
+        background: #ffffff10;
+        color: var(--color-ink-soft);
+    }
+}
