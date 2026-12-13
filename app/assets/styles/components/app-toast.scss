@@ -1,0 +1,75 @@
+@use '../shared' as *;
+
+.app-toast {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1200;
+    max-width: min(22rem, calc(100vw - 2rem));
+    pointer-events: none;
+
+    &__list {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    &__item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: $radius-10;
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+        line-height: var(--line-height-snug);
+        box-shadow: $shadow-float;
+        pointer-events: auto;
+        @include glass-panel($radius-10);
+
+        &_good {
+            border-color: color-mix(in srgb, var(--color-good) 35%, var(--color-line));
+            color: var(--color-ink);
+        }
+
+        &_warn {
+            border-color: color-mix(in srgb, var(--color-warn) 40%, var(--color-line));
+        }
+
+        &_neutral {
+            color: var(--color-ink-soft);
+        }
+    }
+
+    &__close {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin: -0.15rem -0.25rem 0 0;
+        border: none;
+        border-radius: $radius-6;
+        background: transparent;
+        color: var(--color-muted);
+        font-size: 1.1rem;
+        line-height: 1;
+        cursor: pointer;
+
+        @include hover {
+            background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+            color: var(--color-ink);
+        }
+    }
+}
+
+.toast-enter-active,
+.toast-leave-active {
+    transition:
+        opacity $duration $ease-out,
+        transform $duration $ease-out;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+    opacity: 0;
+    transform: translateY(8px);
+}

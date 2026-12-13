@@ -24,7 +24,7 @@ Not a sales-only CRM and not a full ERP. A calm job ledger with CRM bones — cl
 - Money ledger: income/expense, balance
 - Global search across clients and jobs
 - Estimate calculator → create order
-- Local persistence (localStorage) until Postgres
+- Local persistence (localStorage) until Postgres — см. [SECURITY.md](./SECURITY.md)
 - Marketing landing for acquisition
 
 ## Platform

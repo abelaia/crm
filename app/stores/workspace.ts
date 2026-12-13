@@ -1,5 +1,9 @@
 import type {JobStatus} from '@/constants/jobs'
-import {createId, todayIso} from '@/utils/id'
+import {parseStoredWorkspace, parseWorkspaceBackup} from '@/utils/backup'
+import {compareIso, inMoneyPeriod, isOverdue} from '@/utils/dates'
+import {createId, shiftIso, todayIso} from '@/utils/id'
+import {clampAmount, isSafeId, parseIsoDate, sanitizePhone, sanitizeText} from '@/utils/sanitize'
+import {JOB_STATUSES} from '@/constants/jobs'
 
 export type {JobStatus}
 
@@ -32,6 +36,13 @@ export interface MoneyRow {
     clientId?: string
 }
 
+export interface JobNote {
+    id: string
+    jobId: string
+    text: string
+    at: string
+}
+
 export type ClientInput = Omit<Client, 'id'> & {id?: string}
 export type JobInput = Omit<Job, 'id' | 'clientName' | 'createdAt'> & {
     id?: string
@@ -40,130 +51,108 @@ export type JobInput = Omit<Job, 'id' | 'clientName' | 'createdAt'> & {
 export type MoneyInput = Omit<MoneyRow, 'id'> & {id?: string}
 
 const STORAGE_KEY = 'nit-workspace-v1'
+const EXPORT_VERSION = 1
 
-const seedClients: Client[] = [
-    {id: 'c1', name: 'Андрей Соколов', phone: '+7 903 441-28-17', note: 'Постоянный, любит чёрную экокожу'},
-    {id: 'c2', name: 'Марина Лебедева', phone: '+7 918 220-09-44', note: 'Ждёт расчёт по рулю'},
-    {id: 'c3', name: 'ИП «Юг Авто»', phone: '+7 863 301-55-02', note: 'Партия сидений, предоплата 50%'},
-    {id: 'c4', name: 'Олег Петров', phone: '+7 928 115-73-90', note: ''},
-]
+function buildSeed() {
+    const clients: Client[] = [
+        {id: 'c1', name: 'Андрей Соколов', phone: '+7 903 441-28-17', note: 'Постоянный, любит чёрную экокожу'},
+        {id: 'c2', name: 'Марина Лебедева', phone: '+7 918 220-09-44', note: 'Ждёт расчёт по рулю'},
+        {id: 'c3', name: 'ИП «Юг Авто»', phone: '+7 863 301-55-02', note: 'Партия сидений, предоплата 50%'},
+        {id: 'c4', name: 'Олег Петров', phone: '+7 928 115-73-90', note: ''},
+    ]
 
-const seedJobs: Job[] = [
-    {
-        id: 'j1',
-        title: 'Перетяжка передних сидений',
-        clientId: 'c1',
-        clientName: 'Андрей Соколов',
-        status: 'in_progress',
-        amount: 48000,
-        due: '2026-03-18',
-        materials: 'Экокожа Nero, нить 40',
-        createdAt: '2026-03-10',
-    },
-    {
-        id: 'j2',
-        title: 'Руль + подлокотник',
-        clientId: 'c2',
-        clientName: 'Марина Лебедева',
-        status: 'new',
-        amount: 12500,
-        due: '2026-03-20',
-        materials: '',
-        createdAt: '2026-03-12',
-    },
-    {
-        id: 'j3',
-        title: 'Салон целиком, Vito',
-        clientId: 'c3',
-        clientName: 'ИП «Юг Авто»',
-        status: 'waiting',
-        amount: 186000,
-        due: '2026-03-28',
-        materials: 'Ждёт поставку кожи',
-        createdAt: '2026-03-08',
-    },
-    {
-        id: 'j4',
-        title: 'Ремонт шва на диване',
-        clientId: 'c4',
-        clientName: 'Олег Петров',
-        status: 'done',
-        amount: 4500,
-        due: '2026-03-05',
-        materials: '',
-        createdAt: '2026-03-01',
-    },
-    {
-        id: 'j5',
-        title: 'Потолок + стойки',
-        clientId: 'c1',
-        clientName: 'Андрей Соколов',
-        status: 'new',
-        amount: 32000,
-        due: '2026-03-25',
-        materials: '',
-        createdAt: '2026-03-12',
-    },
-    {
-        id: 'j6',
-        title: 'Задние сиденья, алькантара',
-        clientId: 'c3',
-        clientName: 'ИП «Юг Авто»',
-        status: 'in_progress',
-        amount: 74000,
-        due: '2026-03-22',
-        materials: '',
-        createdAt: '2026-03-09',
-    },
-]
+    const jobs: Job[] = [
+        {
+            id: 'j1',
+            title: 'Перетяжка передних сидений',
+            clientId: 'c1',
+            clientName: 'Андрей Соколов',
+            status: 'in_progress',
+            amount: 48000,
+            due: shiftIso(5),
+            materials: 'Экокожа Nero, нить 40',
+            createdAt: shiftIso(-4),
+        },
+        {
+            id: 'j2',
+            title: 'Руль + подлокотник',
+            clientId: 'c2',
+            clientName: 'Марина Лебедева',
+            status: 'new',
+            amount: 12500,
+            due: shiftIso(8),
+            materials: '',
+            createdAt: shiftIso(-2),
+        },
+        {
+            id: 'j3',
+            title: 'Салон целиком, Vito',
+            clientId: 'c3',
+            clientName: 'ИП «Юг Авто»',
+            status: 'waiting',
+            amount: 186000,
+            due: shiftIso(14),
+            materials: 'Ждёт поставку кожи',
+            createdAt: shiftIso(-6),
+        },
+        {
+            id: 'j4',
+            title: 'Ремонт шва на диване',
+            clientId: 'c4',
+            clientName: 'Олег Петров',
+            status: 'done',
+            amount: 4500,
+            due: shiftIso(-7),
+            materials: '',
+            createdAt: shiftIso(-12),
+        },
+        {
+            id: 'j5',
+            title: 'Потолок + стойки',
+            clientId: 'c1',
+            clientName: 'Андрей Соколов',
+            status: 'new',
+            amount: 32000,
+            due: shiftIso(-1),
+            materials: '',
+            createdAt: shiftIso(-1),
+        },
+        {
+            id: 'j6',
+            title: 'Задние сиденья, алькантара',
+            clientId: 'c3',
+            clientName: 'ИП «Юг Авто»',
+            status: 'in_progress',
+            amount: 74000,
+            due: shiftIso(3),
+            materials: '',
+            createdAt: shiftIso(-5),
+        },
+    ]
 
-const seedMoney: MoneyRow[] = [
-    {id: 'm1', label: 'Предоплата — Соколов', kind: 'in', amount: 20000, at: '2026-03-11', jobId: 'j1', clientId: 'c1'},
-    {id: 'm2', label: 'Кожа Nero, 12 м', kind: 'out', amount: 16800, at: '2026-03-11'},
-    {id: 'm3', label: 'Оплата — Петров', kind: 'in', amount: 4500, at: '2026-03-05', jobId: 'j4', clientId: 'c4'},
-    {id: 'm4', label: 'Нитки и клей', kind: 'out', amount: 2100, at: '2026-03-09'},
-    {id: 'm5', label: 'Предоплата — Юг Авто', kind: 'in', amount: 90000, at: '2026-03-08', jobId: 'j3', clientId: 'c3'},
-]
+    const money: MoneyRow[] = [
+        {id: 'm1', label: 'Предоплата — Соколов', kind: 'in', amount: 20000, at: shiftIso(-3), jobId: 'j1', clientId: 'c1'},
+        {id: 'm2', label: 'Кожа Nero, 12 м', kind: 'out', amount: 16800, at: shiftIso(-2)},
+        {id: 'm3', label: 'Оплата — Петров', kind: 'in', amount: 4500, at: shiftIso(-8), jobId: 'j4', clientId: 'c4'},
+        {id: 'm4', label: 'Нитки и клей', kind: 'out', amount: 2100, at: shiftIso(-1)},
+        {id: 'm5', label: 'Предоплата — Юг Авто', kind: 'in', amount: 90000, at: shiftIso(-5), jobId: 'j3', clientId: 'c3'},
+        {id: 'm6', label: 'Остаток — Соколов', kind: 'in', amount: 12000, at: shiftIso(-1), jobId: 'j1', clientId: 'c1'},
+    ]
+
+    return {clients, jobs, money}
+}
 
 function loadState() {
-    if (!import.meta.client) {
-        return {
-            clients: structuredClone(seedClients),
-            jobs: structuredClone(seedJobs),
-            money: structuredClone(seedMoney),
-        }
-    }
+    const seed = buildSeed()
+    if (!import.meta.client) return structuredClone(seed)
 
     try {
         const raw = localStorage.getItem(STORAGE_KEY)
-        if (!raw) {
-            return {
-                clients: structuredClone(seedClients),
-                jobs: structuredClone(seedJobs),
-                money: structuredClone(seedMoney),
-            }
-        }
-        const parsed = JSON.parse(raw) as {
-            clients?: Client[]
-            jobs?: Job[]
-            money?: MoneyRow[]
-        }
-        return {
-            clients: parsed.clients?.length ? parsed.clients : structuredClone(seedClients),
-            jobs: (parsed.jobs || []).map(job => ({
-                materials: '',
-                createdAt: todayIso(),
-                ...job,
-            })),
-            money: parsed.money?.length ? parsed.money : structuredClone(seedMoney),
-        }
+        if (!raw) return structuredClone(seed)
+        return parseStoredWorkspace(raw)
     }
     catch {
-        return {
-            clients: structuredClone(seedClients),
-            jobs: structuredClone(seedJobs),
-            money: structuredClone(seedMoney),
-        }
+        return structuredClone(seed)
     }
 }
 
@@ -188,6 +177,22 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         )
     }
 
+    const settings = computed(() => useSettingsStore())
+
+    const moneyInPeriod = computed(() =>
+        money.value.filter(row => inMoneyPeriod(row.at, settings.value.moneyPeriod)),
+    )
+
+    const periodIncome = computed(() =>
+        moneyInPeriod.value.filter(m => m.kind === 'in').reduce((s, m) => s + m.amount, 0),
+    )
+
+    const periodExpense = computed(() =>
+        moneyInPeriod.value.filter(m => m.kind === 'out').reduce((s, m) => s + m.amount, 0),
+    )
+
+    const periodBalance = computed(() => periodIncome.value - periodExpense.value)
+
     const jobsByStatus = computed(() => {
         const map: Record<JobStatus, Job[]> = {
             new: [],
@@ -198,22 +203,17 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         for (const job of jobs.value) {
             map[job.status].push(job)
         }
+        for (const status of Object.keys(map) as JobStatus[]) {
+            map[status].sort((a, b) => compareIso(a.due, b.due))
+        }
         return map
     })
 
-    const openJobsCount = computed(() =>
-        jobs.value.filter(j => j.status !== 'done').length,
+    const openJobs = computed(() =>
+        jobs.value.filter(j => j.status !== 'done'),
     )
 
-    const monthIncome = computed(() =>
-        money.value.filter(m => m.kind === 'in').reduce((s, m) => s + m.amount, 0),
-    )
-
-    const monthExpense = computed(() =>
-        money.value.filter(m => m.kind === 'out').reduce((s, m) => s + m.amount, 0),
-    )
-
-    const monthBalance = computed(() => monthIncome.value - monthExpense.value)
+    const openJobsCount = computed(() => openJobs.value.length)
 
     const moneyByJob = computed(() => {
         const map = new Map<string, number>()
@@ -223,6 +223,25 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         }
         return map
     })
+
+    const overdueJobs = computed(() =>
+        openJobs.value
+            .filter(job => isOverdue(job.due))
+            .sort((a, b) => compareIso(a.due, b.due)),
+    )
+
+    const priorityJobs = computed(() =>
+        [...openJobs.value].sort((a, b) => {
+            const aOver = isOverdue(a.due) ? 0 : 1
+            const bOver = isOverdue(b.due) ? 0 : 1
+            if (aOver !== bOver) return aOver - bOver
+            return compareIso(a.due, b.due)
+        }),
+    )
+
+    const totalReceivable = computed(() =>
+        openJobs.value.reduce((sum, job) => sum + jobDebt(job.id), 0),
+    )
 
     function getClient(id: string) {
         return clients.value.find(c => c.id === id)
@@ -239,7 +258,10 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
 
     function moneyForClient(clientId: string) {
-        return money.value.filter(m => m.clientId === clientId || jobs.value.some(j => j.id === m.jobId && j.clientId === clientId))
+        return money.value.filter(m =>
+            m.clientId === clientId
+            || jobs.value.some(j => j.id === m.jobId && j.clientId === clientId),
+        )
     }
 
     function moneyForJob(jobId: string) {
@@ -250,18 +272,28 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         return moneyByJob.value.get(jobId) || 0
     }
 
+    function jobDebt(jobId: string) {
+        const job = getJob(jobId)
+        if (!job) return 0
+        return Math.max(0, job.amount - paidForJob(jobId))
+    }
+
     function clientStats(clientId: string) {
         const list = jobsForClient(clientId)
         const last = list[0]
+        const paidIn = moneyForClient(clientId)
+            .filter(row => row.kind === 'in')
+            .reduce((sum, row) => sum + row.amount, 0)
         return {
             jobsCount: list.length,
             openCount: list.filter(j => j.status !== 'done').length,
             lastAt: last?.createdAt || '',
+            paidIn,
         }
     }
 
     function searchAll(query: string) {
-        const q = query.trim().toLowerCase()
+        const q = sanitizeText(query, 120).toLowerCase()
         if (!q) {
             return {clients: [] as Client[], jobs: [] as Job[]}
         }
@@ -280,15 +312,18 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
 
     function saveClient(input: ClientInput) {
-        const name = input.name.trim()
+        const name = sanitizeText(input.name, 120)
         if (!name) return null
+        const phone = sanitizeText(input.phone, 40)
+        const note = sanitizeText(input.note, 500)
 
         if (input.id) {
+            if (!isSafeId(input.id, 'c')) return null
             const client = clients.value.find(c => c.id === input.id)
             if (!client) return null
             client.name = name
-            client.phone = input.phone.trim()
-            client.note = input.note.trim()
+            client.phone = phone
+            client.note = note
             for (const job of jobs.value) {
                 if (job.clientId === client.id) job.clientName = client.name
             }
@@ -298,8 +333,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         const client: Client = {
             id: createId('c'),
             name,
-            phone: input.phone.trim(),
-            note: input.note.trim(),
+            phone,
+            note,
         }
         clients.value.unshift(client)
         return client
@@ -314,31 +349,38 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
     function saveJob(input: JobInput) {
         const client = getClient(input.clientId)
-        if (!client || !input.title.trim()) return null
+        const title = sanitizeText(input.title, 160)
+        if (!client || !title) return null
+        const statusOk = JOB_STATUSES.some(item => item.value === input.status)
+        const status = statusOk ? input.status : 'new'
+        const due = parseIsoDate(input.due) || todayIso()
+        const materials = sanitizeText(input.materials || '', 800)
+        const amount = clampAmount(input.amount)
 
         if (input.id) {
+            if (!isSafeId(input.id, 'j')) return null
             const job = jobs.value.find(j => j.id === input.id)
             if (!job) return null
-            job.title = input.title.trim()
+            job.title = title
             job.clientId = client.id
             job.clientName = client.name
-            job.status = input.status
-            job.amount = Math.max(0, Number(input.amount) || 0)
-            job.due = input.due || todayIso()
-            job.materials = (input.materials || '').trim()
+            job.status = status
+            job.amount = amount
+            job.due = due
+            job.materials = materials
             return job
         }
 
         const job: Job = {
             id: createId('j'),
-            title: input.title.trim(),
+            title,
             clientId: client.id,
             clientName: client.name,
-            status: input.status || 'new',
-            amount: Math.max(0, Number(input.amount) || 0),
-            due: input.due || todayIso(),
-            materials: (input.materials || '').trim(),
-            createdAt: input.createdAt || todayIso(),
+            status,
+            amount,
+            due,
+            materials,
+            createdAt: parseIsoDate(input.createdAt) || todayIso(),
         }
         jobs.value.unshift(job)
         return job
@@ -357,30 +399,40 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
 
     function saveMoney(input: MoneyInput) {
-        const label = input.label.trim()
-        const amount = Math.max(0, Number(input.amount) || 0)
+        const label = sanitizeText(input.label, 160)
+        const amount = clampAmount(input.amount)
         if (!label || !amount) return null
+        const kind = input.kind === 'out' ? 'out' : 'in'
+        const at = parseIsoDate(input.at) || todayIso()
+
+        let jobId = input.jobId && isSafeId(input.jobId, 'j') ? input.jobId : undefined
+        if (jobId && !getJob(jobId)) jobId = undefined
+
+        let clientId = input.clientId && isSafeId(input.clientId, 'c') ? input.clientId : undefined
+        if (!clientId && jobId) clientId = getJob(jobId)?.clientId
+        if (clientId && !getClient(clientId)) clientId = undefined
 
         if (input.id) {
+            if (!isSafeId(input.id, 'm')) return null
             const row = money.value.find(m => m.id === input.id)
             if (!row) return null
             row.label = label
-            row.kind = input.kind
+            row.kind = kind
             row.amount = amount
-            row.at = input.at || todayIso()
-            row.jobId = input.jobId
-            row.clientId = input.clientId
+            row.at = at
+            row.jobId = jobId
+            row.clientId = clientId
             return row
         }
 
         const row: MoneyRow = {
             id: createId('m'),
             label,
-            kind: input.kind,
+            kind,
             amount,
-            at: input.at || todayIso(),
-            jobId: input.jobId,
-            clientId: input.clientId,
+            at,
+            jobId,
+            clientId,
         }
         money.value.unshift(row)
         return row
@@ -391,9 +443,27 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
 
     function resetDemo() {
-        clients.value = structuredClone(seedClients)
-        jobs.value = structuredClone(seedJobs)
-        money.value = structuredClone(seedMoney)
+        const seed = buildSeed()
+        clients.value = structuredClone(seed.clients)
+        jobs.value = structuredClone(seed.jobs)
+        money.value = structuredClone(seed.money)
+    }
+
+    function exportBackup() {
+        return JSON.stringify({
+            version: EXPORT_VERSION,
+            exportedAt: new Date().toISOString(),
+            clients: clients.value,
+            jobs: jobs.value,
+            money: money.value,
+        }, null, 2)
+    }
+
+    function importBackup(raw: string) {
+        const parsed = parseWorkspaceBackup(raw)
+        clients.value = parsed.clients
+        jobs.value = parsed.jobs
+        money.value = parsed.money
     }
 
     return {
@@ -402,16 +472,22 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         money,
         globalQuery,
         jobsByStatus,
+        openJobs,
         openJobsCount,
-        monthIncome,
-        monthExpense,
-        monthBalance,
+        moneyInPeriod,
+        periodIncome,
+        periodExpense,
+        periodBalance,
+        overdueJobs,
+        priorityJobs,
+        totalReceivable,
         getClient,
         getJob,
         jobsForClient,
         moneyForClient,
         moneyForJob,
         paidForJob,
+        jobDebt,
         clientStats,
         searchAll,
         saveClient,
@@ -422,5 +498,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         saveMoney,
         removeMoney,
         resetDemo,
+        exportBackup,
+        importBackup,
+        // legacy aliases
+        monthIncome: periodIncome,
+        monthExpense: periodExpense,
+        monthBalance: periodBalance,
     }
 })

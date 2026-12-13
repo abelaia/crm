@@ -10,6 +10,8 @@
             </main>
         </div>
         <AppModals />
+        <UiConfirm />
+        <AppToast />
     </div>
 </template>
 

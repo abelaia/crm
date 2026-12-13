@@ -76,10 +76,29 @@
 
     &__toolbar {
         display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
         justify-content: space-between;
         gap: 1rem;
-        flex-wrap: wrap;
-        align-items: center;
+
+        &-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+    }
+
+    &__links {
+        padding: 1rem 1.1rem;
+        border-radius: $radius-14;
+        border: 1px solid var(--color-line-soft);
+        background: color-mix(in srgb, var(--color-sheet) 80%, white);
+
+        &-title {
+            margin: 0 0 0.65rem;
+            font-size: var(--font-size-sm);
+            font-weight: 650;
+        }
     }
 
     &__totals {

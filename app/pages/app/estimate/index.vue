@@ -1,24 +1,31 @@
 <script setup lang="ts">
-import {ESTIMATE_LINE_KINDS, type EstimateLineKind} from '@/constants/estimate'
+import {ESTIMATE_LINE_KINDS} from '@/constants/estimate'
+import type {EstimateLine} from '@/composables/useEstimateDraft'
 import {formatMoney} from '~/utils/format'
 import {createId} from '@/utils/id'
 
-interface EstimateLine {
-    id: string
-    kind: EstimateLineKind
-    title: string
-    qty: number
-    price: number
-}
-
 const ui = useUiStore()
+const toast = useToastStore()
+const draft = useEstimateDraft()
 
-const lines = ref<EstimateLine[]>([
-    {id: createId('e'), kind: 'work', title: 'Работа мастера', qty: 1, price: 15000},
-    {id: createId('e'), kind: 'material', title: 'Материал', qty: 1, price: 8000},
-])
-const discount = ref(0)
-const title = ref('Смета работ')
+const lines = computed({
+    get: () => draft.value.lines,
+    set: (value: EstimateLine[]) => {
+        draft.value = {...draft.value, lines: value}
+    },
+})
+const discount = computed({
+    get: () => draft.value.discount,
+    set: (value: number) => {
+        draft.value = {...draft.value, discount: value}
+    },
+})
+const title = computed({
+    get: () => draft.value.title,
+    set: (value: string) => {
+        draft.value = {...draft.value, title: value}
+    },
+})
 
 const subtotal = computed(() =>
     lines.value.reduce((sum, line) => sum + (Number(line.qty) || 0) * (Number(line.price) || 0), 0),
@@ -27,18 +34,27 @@ const discountAmount = computed(() => subtotal.value * (Math.min(100, Math.max(0
 const total = computed(() => Math.max(0, subtotal.value - discountAmount.value))
 
 function addLine() {
-    lines.value.push({
-        id: createId('e'),
-        kind: 'work',
-        title: '',
-        qty: 1,
-        price: 0,
-    })
+    lines.value = [
+        ...lines.value,
+        {id: createId('e'), kind: 'work', title: '', qty: 1, price: 0},
+    ]
 }
 
 function removeLine(id: string) {
     if (lines.value.length === 1) return
     lines.value = lines.value.filter(line => line.id !== id)
+}
+
+function resetDraft() {
+    draft.value = {
+        title: 'Смета работ',
+        discount: 0,
+        lines: [
+            {id: createId('e'), kind: 'work', title: 'Работа мастера', qty: 1, price: 15000},
+            {id: createId('e'), kind: 'material', title: 'Материал', qty: 1, price: 8000},
+        ],
+    }
+    toast.push('Смета очищена', 'neutral')
 }
 
 function createOrder() {
@@ -53,6 +69,11 @@ function createOrder() {
         materials,
         status: 'new',
     })
+    toast.push('Заполните заказ и сохраните')
+}
+
+function printEstimate() {
+    window.print()
 }
 </script>
 
@@ -61,15 +82,22 @@ function createOrder() {
         <div class="page-estimate__toolbar">
             <label class="ui-field page-estimate__discount" style="margin: 0">
                 <span class="ui-field__label">Название сметы</span>
-                <input v-model="title" class="ui-field__control" type="text">
+                <input v-model="title" class="ui-field__control" type="text" maxlength="120">
             </label>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+            <div class="page-estimate__toolbar-actions">
                 <UiButton variant="ghost" @click="addLine">Строка</UiButton>
+                <UiButton variant="ghost" @click="resetDraft">Очистить</UiButton>
+                <UiButton variant="ghost" @click="printEstimate">Печать</UiButton>
                 <UiButton @click="createOrder">Создать заказ</UiButton>
             </div>
         </div>
 
-        <section class="page-estimate__sheet">
+        <aside class="page-estimate__links no-print">
+            <p class="page-estimate__links-title">Заказать материалы</p>
+            <ResourceLinks kind="materials" compact />
+        </aside>
+
+        <section class="page-estimate__sheet print-estimate">
             <table class="page-estimate__table">
                 <thead>
                     <tr>
@@ -78,7 +106,7 @@ function createOrder() {
                         <th class="page-estimate__th">Кол-во</th>
                         <th class="page-estimate__th">Цена</th>
                         <th class="page-estimate__th">Сумма</th>
-                        <th class="page-estimate__th" />
+                        <th class="page-estimate__th no-print" />
                     </tr>
                 </thead>
                 <tbody>
@@ -95,7 +123,7 @@ function createOrder() {
                             </select>
                         </td>
                         <td class="page-estimate__td">
-                            <input v-model="line.title" class="page-estimate__input" type="text" placeholder="Что считаем">
+                            <input v-model="line.title" class="page-estimate__input" type="text" placeholder="Что считаем" maxlength="120">
                         </td>
                         <td class="page-estimate__td">
                             <input
@@ -120,7 +148,7 @@ function createOrder() {
                                 {{ formatMoney((line.qty || 0) * (line.price || 0)) }}
                             </span>
                         </td>
-                        <td class="page-estimate__td">
+                        <td class="page-estimate__td no-print">
                             <button
                                 type="button"
                                 class="page-estimate__remove"
@@ -134,7 +162,7 @@ function createOrder() {
             </table>
         </section>
 
-        <section class="page-estimate__totals">
+        <section class="page-estimate__totals print-estimate">
             <div class="page-estimate__total-card">
                 <p class="page-estimate__total-label">Позиции</p>
                 <p class="page-estimate__total-value">{{ formatMoney(subtotal) }}</p>
@@ -162,4 +190,5 @@ function createOrder() {
 <style lang="scss">
 @use '@/assets/styles/pages/estimate' as *;
 @use '@/assets/styles/components/ui-field' as *;
+@use '@/assets/styles/print' as *;
 </style>

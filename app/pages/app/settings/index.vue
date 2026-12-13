@@ -1,14 +1,90 @@
 <script setup lang="ts">
 import {BRAND} from '@/constants/brand'
+import {CATALOG_LINKS, LINK_KINDS, LINK_KIND_LABEL, type LinkKind} from '@/constants/links'
 
-const workspaceName = ref('Мастерская')
-const saved = ref(false)
+const settings = useSettingsStore()
+const store = useWorkspaceStore()
+const ui = useUiStore()
+const toast = useToastStore()
 
-function save() {
-    saved.value = true
-    window.setTimeout(() => {
-        saved.value = false
-    }, 1600)
+const shopName = ref(settings.shopName)
+const fileInput = ref<HTMLInputElement | null>(null)
+const newTitle = ref('')
+const newUrl = ref('')
+const newKind = ref<LinkKind>('materials')
+const linkError = ref('')
+
+watch(() => settings.shopName, (value) => {
+    shopName.value = value
+})
+
+function saveShop() {
+    settings.setShopName(shopName.value)
+    toast.push('Название мастерской сохранено')
+}
+
+function downloadBackup() {
+    const blob = new Blob([store.exportBackup()], {type: 'application/json'})
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `naryad-backup-${new Date().toISOString().slice(0, 10)}.json`
+    anchor.click()
+    URL.revokeObjectURL(url)
+    toast.push('Резервная копия скачана')
+}
+
+function pickImport() {
+    fileInput.value?.click()
+}
+
+async function onImportFile(event: Event) {
+    const input = event.target as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    try {
+        const text = await file.text()
+        store.importBackup(text)
+        toast.push('Данные восстановлены из файла')
+    }
+    catch (error) {
+        const code = error instanceof Error ? error.message : ''
+        const message = code === 'too_large'
+            ? 'Файл слишком большой'
+            : code === 'too_many_rows'
+                ? 'Слишком много записей в файле'
+                : 'Не удалось прочитать файл — проверьте формат JSON'
+        toast.push(message, 'warn')
+    }
+}
+
+async function resetDemo() {
+    const ok = await ui.askConfirm({
+        title: 'Сбросить демо',
+        message: 'Все клиенты, заказы и касса заменятся на свежий пример. Свои данные исчезнут.',
+        confirmLabel: 'Сбросить',
+        danger: true,
+    })
+    if (!ok) return
+    store.resetDemo()
+    toast.push('Демо-данные обновлены')
+}
+
+function addLink() {
+    linkError.value = ''
+    const saved = settings.addCustomLink({
+        title: newTitle.value,
+        url: newUrl.value,
+        kind: newKind.value,
+    })
+    if (!saved) {
+        linkError.value = 'Нужны название и обычная http(s)-ссылка'
+        return
+    }
+    newTitle.value = ''
+    newUrl.value = ''
+    toast.push('Ссылка добавлена')
 }
 </script>
 
@@ -18,11 +94,85 @@ function save() {
             <h2 class="settings-page__title">Мастерская</h2>
             <p class="settings-page__lead">Название видно в шапке и на печатных листах.</p>
             <UiField label="Название">
-                <input v-model="workspaceName" class="ui-field__control" type="text">
+                <input v-model="shopName" class="ui-field__control" type="text">
             </UiField>
             <div class="settings-page__row">
-                <UiButton @click="save">Сохранить</UiButton>
-                <span v-if="saved" class="settings-page__ok">Сохранено локально</span>
+                <UiButton @click="saveShop">Сохранить</UiButton>
+            </div>
+        </section>
+
+        <section class="settings-page__card">
+            <h2 class="settings-page__title">Избранные сайты</h2>
+            <p class="settings-page__lead">
+                Заглушки под заказ материалов и вдохновение. Свои поставщики — через форму ниже. Открываются в новой вкладке.
+            </p>
+
+            <ul class="settings-page__links">
+                <li v-for="item in CATALOG_LINKS" :key="item.id" class="settings-page__link-row">
+                    <div>
+                        <p class="settings-page__link-title">{{ item.title }}</p>
+                        <p class="settings-page__muted">{{ LINK_KIND_LABEL[item.kind] }} · {{ item.hint }}</p>
+                    </div>
+                    <UiButton
+                        v-if="settings.hiddenLinkIds.includes(item.id)"
+                        variant="quiet"
+                        @click="settings.showCatalogLink(item.id)"
+                    >
+                        Вернуть
+                    </UiButton>
+                    <UiButton
+                        v-else
+                        variant="ghost"
+                        @click="settings.hideCatalogLink(item.id)"
+                    >
+                        Скрыть
+                    </UiButton>
+                </li>
+                <li v-for="item in settings.customLinks" :key="item.id" class="settings-page__link-row">
+                    <div>
+                        <p class="settings-page__link-title">{{ item.title }}</p>
+                        <p class="settings-page__muted">{{ LINK_KIND_LABEL[item.kind] }} · своя</p>
+                    </div>
+                    <UiButton variant="ghost" @click="settings.removeCustomLink(item.id)">Убрать</UiButton>
+                </li>
+            </ul>
+
+            <form class="settings-page__form" @submit.prevent="addLink">
+                <UiField label="Название">
+                    <input v-model="newTitle" class="ui-field__control" type="text" maxlength="60" placeholder="Магазин кожи">
+                </UiField>
+                <UiField label="Адрес" :error="linkError">
+                    <input v-model="newUrl" class="ui-field__control" type="url" maxlength="300" placeholder="https://">
+                </UiField>
+                <UiField label="Раздел">
+                    <select v-model="newKind" class="ui-field__control">
+                        <option v-for="kind in LINK_KINDS" :key="kind.value" :value="kind.value">
+                            {{ kind.label }}
+                        </option>
+                    </select>
+                </UiField>
+                <div class="settings-page__row">
+                    <UiButton type="submit">Добавить ссылку</UiButton>
+                </div>
+            </form>
+        </section>
+
+        <section class="settings-page__card">
+            <h2 class="settings-page__title">Данные</h2>
+            <p class="settings-page__lead">
+                Всё хранится в браузере. Экспорт пригодится перед сменой компьютера или очисткой кэша.
+            </p>
+            <div class="settings-page__row settings-page__row_wrap">
+                <UiButton variant="ghost" @click="downloadBackup">Скачать JSON</UiButton>
+                <UiButton variant="ghost" @click="pickImport">Загрузить JSON</UiButton>
+                <input
+                    ref="fileInput"
+                    class="sr-only"
+                    type="file"
+                    accept="application/json,.json"
+                    @change="onImportFile"
+                >
+                <UiButton variant="quiet" @click="resetDemo">Сбросить к демо</UiButton>
             </div>
         </section>
 

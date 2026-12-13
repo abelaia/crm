@@ -1,23 +1,34 @@
 ﻿<script setup lang="ts">
 const ui = useUiStore()
+const toast = useToastStore()
 const router = useRouter()
+const route = useRoute()
 
 const clientTitle = computed(() => (ui.editingClient ? 'Клиент' : 'Новый клиент'))
 const jobTitle = computed(() => (ui.editingJob ? 'Заказ' : 'Новый заказ'))
 const moneyTitle = computed(() => (ui.editingMoney ? 'Операция' : 'Движение денег'))
 
 function onClientSaved(id: string) {
+    const wasEdit = Boolean(ui.editingClient)
     ui.closeModal()
-    router.push(`/app/clients/${id}`)
+    toast.push(wasEdit ? 'Клиент обновлён' : 'Клиент добавлен')
+    if (!wasEdit) {
+        router.push(`/app/clients/${id}`)
+    }
 }
 
 function onJobSaved(id: string) {
+    const wasEdit = Boolean(ui.editingJob)
     ui.closeModal()
-    router.push(`/app/orders/${id}`)
+    toast.push(wasEdit ? 'Заказ сохранён' : 'Заказ создан')
+    if (!wasEdit) {
+        router.push(`/app/orders/${id}`)
+    }
 }
 
 function onMoneySaved() {
     ui.closeModal()
+    toast.push('Запись в кассе сохранена')
 }
 </script>
 

@@ -2,6 +2,13 @@ import type {Client, Job, MoneyRow} from '~/stores/workspace'
 
 export type ModalKind = 'client' | 'job' | 'money' | null
 
+export interface ConfirmPayload {
+    title: string
+    message: string
+    confirmLabel: string
+    danger?: boolean
+}
+
 export const useUiStore = defineStore('ui', () => {
     const modal = ref<ModalKind>(null)
     const editingClient = ref<Client | null>(null)
@@ -10,6 +17,9 @@ export const useUiStore = defineStore('ui', () => {
     const jobPrefill = ref<Partial<Job> | null>(null)
     const moneyJobId = ref<string | null>(null)
     const searchOpen = ref(false)
+
+    const confirm = ref<ConfirmPayload | null>(null)
+    let confirmResolver: ((value: boolean) => void) | null = null
 
     function openClient(client: Client | null = null) {
         editingClient.value = client
@@ -39,6 +49,22 @@ export const useUiStore = defineStore('ui', () => {
 
     function toggleSearch(force?: boolean) {
         searchOpen.value = force ?? !searchOpen.value
+        if (!searchOpen.value) {
+            useWorkspaceStore().globalQuery = ''
+        }
+    }
+
+    function askConfirm(payload: ConfirmPayload) {
+        return new Promise<boolean>((resolve) => {
+            confirm.value = payload
+            confirmResolver = resolve
+        })
+    }
+
+    function resolveConfirm(result: boolean) {
+        confirm.value = null
+        confirmResolver?.(result)
+        confirmResolver = null
     }
 
     return {
@@ -49,10 +75,13 @@ export const useUiStore = defineStore('ui', () => {
         jobPrefill,
         moneyJobId,
         searchOpen,
+        confirm,
         openClient,
         openJob,
         openMoney,
         closeModal,
         toggleSearch,
+        askConfirm,
+        resolveConfirm,
     }
 })

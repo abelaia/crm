@@ -7,6 +7,39 @@
     flex-direction: column;
     gap: 1.5rem;
 
+    &__period {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding: 0.25rem;
+        border-radius: $radius-10;
+        background: var(--color-sheet);
+        border: 1px solid var(--color-line-soft);
+
+        &-btn {
+            height: 2rem;
+            padding: 0 0.85rem;
+            border: none;
+            border-radius: $radius-8;
+            background: transparent;
+            color: var(--color-ink-soft);
+            font-size: var(--font-size-sm);
+            font-weight: 550;
+            cursor: pointer;
+            transition: background $duration $ease-out, color $duration $ease-out;
+
+            @include hover {
+                background: var(--color-sheet-raised);
+                color: var(--color-ink);
+            }
+
+            &_active {
+                background: var(--color-accent-soft);
+                color: var(--color-accent);
+            }
+        }
+    }
+
     &__summary {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -128,6 +161,16 @@
             margin-top: 0.1rem;
             font-size: var(--font-size-xs);
             color: var(--color-muted);
+        }
+
+        &-link {
+            color: var(--color-accent);
+            text-decoration: none;
+            font-weight: 550;
+
+            @include hover {
+                text-decoration: underline;
+            }
         }
 
         &-amount {

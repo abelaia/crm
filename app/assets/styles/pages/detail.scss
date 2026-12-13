@@ -32,6 +32,21 @@
         flex-wrap: wrap;
     }
 
+    &__print-shop {
+        display: none;
+        margin: 0 0 0.5rem;
+        font-size: var(--font-size-sm);
+        color: var(--color-muted);
+
+        @media print {
+            display: block;
+        }
+    }
+
+    &__materials {
+        margin-top: 0.85rem;
+    }
+
     &__hero {
         padding: 1.25rem;
         border-radius: $radius-14;

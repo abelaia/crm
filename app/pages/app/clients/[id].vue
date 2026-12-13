@@ -6,6 +6,7 @@ const route = useRoute()
 const router = useRouter()
 const store = useWorkspaceStore()
 const ui = useUiStore()
+const toast = useToastStore()
 
 const clientId = computed(() => String(route.params.id))
 const client = computed(() => store.getClient(clientId.value))
@@ -13,13 +14,21 @@ const jobs = computed(() => store.jobsForClient(clientId.value))
 const money = computed(() => store.moneyForClient(clientId.value))
 const stats = computed(() => store.clientStats(clientId.value))
 
-function remove() {
+async function remove() {
     if (!client.value) return
-    const ok = store.removeClient(client.value.id)
-    if (!ok) {
-        window.alert('Сначала удалите или перенесите заказы этого клиента')
+    const ok = await ui.askConfirm({
+        title: 'Удалить клиента',
+        message: 'Карточка клиента исчезнет. Удаление невозможно, пока есть заказы.',
+        confirmLabel: 'Удалить',
+        danger: true,
+    })
+    if (!ok) return
+    const removed = store.removeClient(client.value.id)
+    if (!removed) {
+        toast.push('Сначала закройте или удалите заказы клиента', 'warn')
         return
     }
+    toast.push('Клиент удалён', 'neutral')
     router.push('/app/clients')
 }
 </script>
@@ -31,6 +40,7 @@ function remove() {
             <div class="page-detail__actions">
                 <UiButton variant="ghost" @click="ui.openClient(client)">Редактировать</UiButton>
                 <UiButton variant="quiet" @click="ui.openJob(null, {clientId: client.id})">Новый заказ</UiButton>
+                <UiButton variant="quiet" @click="ui.openMoney(null)">Запись в кассе</UiButton>
                 <UiButton variant="ghost" @click="remove">Удалить</UiButton>
             </div>
         </div>
@@ -42,6 +52,7 @@ function remove() {
                 <span>{{ client.phone || 'Телефон не указан' }}</span>
                 <span>Заказов: {{ stats.jobsCount }}</span>
                 <span>Открытых: {{ stats.openCount }}</span>
+                <span>Получено: {{ formatMoney(stats.paidIn) }}</span>
             </div>
         </section>
 

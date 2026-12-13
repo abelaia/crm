@@ -3,14 +3,25 @@
 .global-search {
     $self: &;
 
-    position: relative;
+    position: fixed;
+    top: 4.25rem;
+    right: max(1rem, calc((100vw - #{$content-max-width}) / 2 + 1rem));
+    z-index: 50;
+    width: min(22rem, calc(100vw - 2rem));
+
+    &__backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        border: none;
+        padding: 0;
+        background: color-mix(in srgb, var(--color-ink) 28%, transparent);
+        cursor: default;
+    }
 
     &__panel {
-        position: absolute;
-        top: calc(100% + 0.5rem);
-        right: 0;
-        z-index: 30;
-        width: min(22rem, calc(100vw - 2rem));
+        position: relative;
+        z-index: 1;
         padding: 0.75rem;
         border-radius: $radius-14;
         background: var(--color-sheet-raised);
@@ -31,6 +42,13 @@
             border-color: var(--color-accent);
             box-shadow: 0 0 0 3px var(--color-accent-ring);
         }
+    }
+
+    &__hint,
+    &__empty {
+        margin-top: 0.75rem;
+        font-size: var(--font-size-sm);
+        color: var(--color-muted);
     }
 
     &__group {
@@ -64,12 +82,6 @@
     &__meta {
         margin-top: 0.1rem;
         font-size: var(--font-size-xs);
-        color: var(--color-muted);
-    }
-
-    &__empty {
-        margin-top: 0.75rem;
-        font-size: var(--font-size-sm);
         color: var(--color-muted);
     }
 }

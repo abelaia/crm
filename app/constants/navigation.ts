@@ -32,6 +32,6 @@ export const PAGE_META: Record<string, {title: string; lead: string}> = {
     },
     '/app/settings': {
         title: 'Настройки',
-        lead: 'Мастерская, команда и данные',
+        lead: 'Мастерская, ссылки и данные',
     },
 }

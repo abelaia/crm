@@ -1,8 +1,34 @@
 <script setup lang="ts">
+import type {MoneyPeriod} from '@/stores/settings'
 import {formatDay, formatMoney} from '~/utils/format'
 
 const store = useWorkspaceStore()
+const settings = useSettingsStore()
 const ui = useUiStore()
+const toast = useToastStore()
+
+const periods: {value: MoneyPeriod; label: string}[] = [
+    {value: 'month', label: 'Месяц'},
+    {value: 'week', label: '7 дней'},
+    {value: 'all', label: 'Всё'},
+]
+
+const rows = computed(() => {
+    if (settings.moneyPeriod === 'all') return store.money
+    return store.moneyInPeriod
+})
+
+async function removeRow(id: string) {
+    const ok = await ui.askConfirm({
+        title: 'Удалить запись',
+        message: 'Операция исчезнет из ленты и расчётов.',
+        confirmLabel: 'Удалить',
+        danger: true,
+    })
+    if (!ok) return
+    store.removeMoney(id)
+    toast.push('Запись удалена', 'neutral')
+}
 </script>
 
 <template>
@@ -11,22 +37,35 @@ const ui = useUiStore()
             <div class="page-money__summary-cell">
                 <p class="page-money__summary-label">Пришло</p>
                 <p class="page-money__summary-value page-money__summary-value_in">
-                    {{ formatMoney(store.monthIncome) }}
+                    {{ formatMoney(store.periodIncome) }}
                 </p>
             </div>
             <div class="page-money__summary-cell">
                 <p class="page-money__summary-label">Ушло</p>
                 <p class="page-money__summary-value page-money__summary-value_out">
-                    {{ formatMoney(store.monthExpense) }}
+                    {{ formatMoney(store.periodExpense) }}
                 </p>
             </div>
             <div class="page-money__summary-cell page-money__summary-cell_lead">
                 <p class="page-money__summary-label">Остаток</p>
                 <p class="page-money__summary-value">
-                    {{ formatMoney(store.monthBalance) }}
+                    {{ formatMoney(store.periodBalance) }}
                 </p>
             </div>
         </section>
+
+        <div class="page-money__period">
+            <button
+                v-for="item in periods"
+                :key="item.value"
+                type="button"
+                class="page-money__period-btn"
+                :class="{'page-money__period-btn_active': settings.moneyPeriod === item.value}"
+                @click="settings.setMoneyPeriod(item.value)"
+            >
+                {{ item.label }}
+            </button>
+        </div>
 
         <section class="page-money__ledger">
             <header class="page-money__ledger-head">
@@ -34,7 +73,7 @@ const ui = useUiStore()
                 <UiButton variant="ghost" @click="ui.openMoney()">Добавить запись</UiButton>
             </header>
             <ul class="stagger">
-                <li v-for="row in store.money" :key="row.id" class="page-money__op">
+                <li v-for="row in rows" :key="row.id" class="page-money__op">
                     <span
                         class="page-money__op-mark"
                         :class="row.kind === 'in' ? 'page-money__op-mark_in' : 'page-money__op-mark_out'"
@@ -42,7 +81,17 @@ const ui = useUiStore()
                     />
                     <button type="button" class="page-money__op-body" @click="ui.openMoney(row)">
                         <p class="page-money__op-label">{{ row.label }}</p>
-                        <p class="page-money__op-meta">{{ formatDay(row.at) }}</p>
+                        <p class="page-money__op-meta">
+                            {{ formatDay(row.at) }}
+                            <NuxtLink
+                                v-if="row.jobId"
+                                :to="`/app/orders/${row.jobId}`"
+                                class="page-money__op-link"
+                                @click.stop
+                            >
+                                · заказ
+                            </NuxtLink>
+                        </p>
                     </button>
                     <p
                         class="page-money__op-amount"
@@ -54,13 +103,13 @@ const ui = useUiStore()
                         type="button"
                         class="page-money__op-remove"
                         aria-label="Удалить"
-                        @click="store.removeMoney(row.id)"
+                        @click="removeRow(row.id)"
                     >
                         Удалить
                     </button>
                 </li>
             </ul>
-            <p v-if="!store.money.length" class="page-money__empty">Пока нет операций.</p>
+            <p v-if="!rows.length" class="page-money__empty">За выбранный период операций нет.</p>
         </section>
     </div>
 </template>

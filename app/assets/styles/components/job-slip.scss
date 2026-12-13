@@ -1,6 +1,8 @@
 @use '../shared' as *;
 
 .job-slip {
+    $self: &;
+
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -13,6 +15,15 @@
         border-color $duration $ease-out,
         box-shadow $duration $ease-out,
         transform $duration $ease-out;
+
+    &_overdue {
+        border-color: color-mix(in srgb, var(--color-bad) 35%, var(--color-line));
+        background: color-mix(in srgb, var(--color-bad-soft) 40%, var(--color-sheet-raised));
+    }
+
+    &_due-soon {
+        border-color: color-mix(in srgb, var(--color-warn) 35%, var(--color-line));
+    }
 
     @include hover {
         border-color: color-mix(in srgb, var(--color-accent) 28%, var(--color-line));
@@ -71,9 +82,28 @@
         border-top: 1px solid var(--color-line-soft);
     }
 
+    &__progress {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--color-line-soft);
+        overflow: hidden;
+    }
+
+    &__progress-fill {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 70%, white));
+    }
+
     &__due {
         font-size: var(--font-size-xs);
         color: var(--color-faint);
+
+        &_warn {
+            color: var(--color-bad);
+            font-weight: 600;
+        }
     }
 
     &__select {

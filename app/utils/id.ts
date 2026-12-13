@@ -5,3 +5,9 @@ export function createId(prefix: string) {
 export function todayIso() {
     return new Date().toISOString().slice(0, 10)
 }
+
+export function shiftIso(days: number, from = new Date()) {
+    const d = new Date(from)
+    d.setDate(d.getDate() + days)
+    return d.toISOString().slice(0, 10)
+}

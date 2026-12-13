@@ -1,0 +1,32 @@
+@media print {
+    .app-sidebar,
+    .app-topbar,
+    .page-detail__nav,
+    .page-detail__actions,
+    .page-estimate__toolbar,
+    .no-print,
+    .app-toast,
+    .global-search__backdrop,
+    .global-search {
+        display: none !important;
+    }
+
+    .layout-default__content {
+        padding: 0 !important;
+    }
+
+    .layout-default__inner {
+        max-width: none !important;
+    }
+
+    body {
+        background: white !important;
+        color: black !important;
+    }
+
+    .print-estimate,
+    .print-job {
+        box-shadow: none !important;
+        border: none !important;
+    }
+}
