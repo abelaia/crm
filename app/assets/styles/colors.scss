@@ -1,0 +1,43 @@
+// Workshop blotter palette — cool desk, verdigris accent
+:root {
+    --color-ground: #dce2e8;
+    --color-ground-deep: #cfd6de;
+    --color-sheet: #f7f8fa;
+    --color-sheet-raised: #ffffff;
+    --color-ink: #1a2330;
+    --color-ink-soft: #3d4756;
+    --color-muted: #667384;
+    --color-faint: #8b95a3;
+    --color-line: #c8d0d9;
+    --color-line-soft: #dde3ea;
+
+    --color-accent: #2a6f6b;
+    --color-accent-hover: #235e5a;
+    --color-accent-pressed: #1d504d;
+    --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, var(--color-sheet));
+    --color-accent-ring: color-mix(in srgb, var(--color-accent) 35%, transparent);
+
+    --color-good: #3a6b52;
+    --color-good-soft: color-mix(in srgb, var(--color-good) 12%, var(--color-sheet));
+    --color-warn: #9a6234;
+    --color-warn-soft: color-mix(in srgb, var(--color-warn) 12%, var(--color-sheet));
+    --color-bad: #8f3f3a;
+    --color-bad-soft: color-mix(in srgb, var(--color-bad) 12%, var(--color-sheet));
+
+    --font-family: 'Onest', system-ui, sans-serif;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.375rem;
+    --font-size-2xl: 1.75rem;
+    --font-size-3xl: 2.25rem;
+    --line-height-tight: 1.2;
+    --line-height-snug: 1.35;
+    --line-height-body: 1.5;
+    --letter-spacing-tight: -0.02em;
+
+    --selection-bg: color-mix(in srgb, var(--color-accent) 28%, white);
+    --scrollbar-thumb: color-mix(in srgb, var(--color-ink) 22%, transparent);
+    --scrollbar-thumb-hover: color-mix(in srgb, var(--color-ink) 38%, transparent);
+}

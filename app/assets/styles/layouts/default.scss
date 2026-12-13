@@ -1,0 +1,35 @@
+@use '../shared' as *;
+
+.layout-default {
+    $self: &;
+
+    display: grid;
+    grid-template-columns: $sidebar-width minmax(0, 1fr);
+    min-height: 100dvh;
+
+    &__main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 100dvh;
+    }
+
+    &__content {
+        flex: 1;
+        overflow: auto;
+        padding: 1.5rem 1.5rem 3rem;
+    }
+
+    &__inner {
+        width: min(100%, $content-max-width);
+        margin-inline: auto;
+    }
+
+    @media (max-width: $tablet) {
+        grid-template-columns: 1fr;
+
+        #{$self}__content {
+            padding: 1rem 1rem 2.5rem;
+        }
+    }
+}

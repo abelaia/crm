@@ -1,0 +1,149 @@
+@use '../shared' as *;
+
+.page-clients {
+    $self: &;
+
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+
+    &__toolbar {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    &__search {
+        flex: 1;
+        min-width: 14rem;
+
+        input {
+            width: 100%;
+            height: 2.6rem;
+            padding: 0 0.95rem;
+            border-radius: $radius-10;
+            border: 1px solid var(--color-line);
+            background: var(--color-sheet-raised);
+            transition:
+                border-color $duration $ease-out,
+                box-shadow $duration $ease-out;
+
+            &::placeholder {
+                color: var(--color-faint);
+            }
+
+            @include hover {
+                border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-line));
+            }
+
+            &:focus {
+                outline: none;
+                border-color: var(--color-accent);
+                box-shadow: 0 0 0 3px var(--color-accent-ring);
+            }
+        }
+    }
+
+    &__sheet {
+        border-radius: $radius-14;
+        background: var(--color-sheet-raised);
+        border: 1px solid var(--color-line-soft);
+        box-shadow: $shadow-soft;
+        overflow: hidden;
+
+        &-head {
+            display: grid;
+            grid-template-columns: minmax(12rem, 1.6fr) minmax(9rem, 1fr) 5rem 6rem;
+            gap: 1rem;
+            align-items: center;
+            padding: 0.75rem 1.25rem;
+            font-size: var(--font-size-xs);
+            color: var(--color-faint);
+            border-bottom: 1px solid var(--color-line-soft);
+            background: color-mix(in srgb, var(--color-sheet) 70%, white);
+        }
+    }
+
+    &__list {
+        > li:last-child #{$self}__row {
+            border-bottom: none;
+        }
+    }
+
+    &__row {
+        display: grid;
+        grid-template-columns: minmax(12rem, 1.6fr) minmax(9rem, 1fr) 5rem 6rem;
+        gap: 1rem;
+        align-items: center;
+        width: 100%;
+        padding: 1rem 1.25rem;
+        text-align: left;
+        border-bottom: 1px solid var(--color-line-soft);
+        transition: background $duration $ease-out;
+
+        @include hover {
+            background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+        }
+    }
+
+    &__who {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+    }
+
+    &__name {
+        font-weight: 600;
+        letter-spacing: var(--letter-spacing-tight);
+    }
+
+    &__note {
+        font-size: var(--font-size-xs);
+        color: var(--color-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__phone,
+    &__jobs,
+    &__when {
+        font-size: var(--font-size-sm);
+        color: var(--color-ink-soft);
+    }
+
+    &__phone,
+    &__jobs {
+        @include tabular;
+    }
+
+    &__jobs {
+        font-weight: 600;
+    }
+
+    &__empty {
+        padding: 2.5rem 1.25rem;
+        text-align: center;
+        color: var(--color-muted);
+    }
+
+    @media (max-width: $mobile) {
+        #{$self}__sheet-head {
+            display: none;
+        }
+
+        #{$self}__row {
+            grid-template-columns: 1fr auto;
+            grid-template-areas:
+                'who jobs'
+                'phone when';
+        }
+
+        #{$self}__who { grid-area: who; }
+        #{$self}__phone { grid-area: phone; }
+        #{$self}__jobs { grid-area: jobs; }
+        #{$self}__when { grid-area: when; }
+    }
+}

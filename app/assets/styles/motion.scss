@@ -1,0 +1,67 @@
+@use 'shared' as *;
+
+.page-enter-active,
+.page-leave-active,
+.layout-enter-active,
+.layout-leave-active {
+    transition:
+        opacity $duration-slow $ease-out,
+        transform $duration-slow $ease-out,
+        filter $duration-slow $ease-out;
+}
+
+.page-enter-from,
+.layout-enter-from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(2px);
+}
+
+.page-leave-to,
+.layout-leave-to {
+    opacity: 0;
+    transform: translateY(-6px);
+    filter: blur(1px);
+}
+
+.stagger > * {
+    animation: rise-in $duration-slow $ease-out both;
+}
+
+.stagger > *:nth-child(1) { animation-delay: 20ms; }
+.stagger > *:nth-child(2) { animation-delay: 45ms; }
+.stagger > *:nth-child(3) { animation-delay: 70ms; }
+.stagger > *:nth-child(4) { animation-delay: 95ms; }
+.stagger > *:nth-child(5) { animation-delay: 120ms; }
+.stagger > *:nth-child(6) { animation-delay: 145ms; }
+.stagger > *:nth-child(7) { animation-delay: 170ms; }
+.stagger > *:nth-child(8) { animation-delay: 195ms; }
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .page-enter-active,
+    .page-leave-active,
+    .layout-enter-active,
+    .layout-leave-active,
+    .stagger > * {
+        transition: none !important;
+        animation: none !important;
+        filter: none !important;
+        transform: none !important;
+    }
+}

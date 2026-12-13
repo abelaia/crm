@@ -1,0 +1,95 @@
+@use '../shared' as *;
+
+.job-slip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: $radius-10;
+    background: var(--color-sheet-raised);
+    border: 1px solid var(--color-line-soft);
+    box-shadow: $shadow-soft;
+    transition:
+        border-color $duration $ease-out,
+        box-shadow $duration $ease-out,
+        transform $duration $ease-out;
+
+    @include hover {
+        border-color: color-mix(in srgb, var(--color-accent) 28%, var(--color-line));
+        box-shadow: $shadow-float;
+        transform: translateY(-2px);
+    }
+
+    &__top {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        align-items: flex-start;
+    }
+
+    &__title {
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        line-height: var(--line-height-snug);
+        letter-spacing: var(--letter-spacing-tight);
+    }
+
+    &__amount {
+        flex-shrink: 0;
+        font-size: var(--font-size-sm);
+        font-weight: 650;
+        color: var(--color-accent);
+
+        @include tabular;
+    }
+
+    &__client {
+        font-size: var(--font-size-sm);
+        color: var(--color-ink-soft);
+    }
+
+    &__note {
+        font-size: var(--font-size-xs);
+        color: var(--color-muted);
+        line-height: var(--line-height-snug);
+    }
+
+    &__foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 0.25rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--color-line-soft);
+    }
+
+    &__due {
+        font-size: var(--font-size-xs);
+        color: var(--color-faint);
+    }
+
+    &__select {
+        max-width: 8.5rem;
+        height: 1.85rem;
+        padding: 0 0.55rem;
+        border-radius: $radius-6;
+        border: 1px solid var(--color-line);
+        background: var(--color-sheet);
+        color: var(--color-ink-soft);
+        font-size: var(--font-size-xs);
+        transition:
+            border-color $duration $ease-out,
+            background $duration $ease-out;
+
+        @include hover {
+            border-color: var(--color-accent);
+            background: var(--color-sheet-raised);
+        }
+
+        &:focus-visible {
+            border-color: var(--color-accent);
+            background: var(--color-sheet-raised);
+        }
+    }
+}
