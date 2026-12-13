@@ -2,6 +2,7 @@
 import {formatDay, formatMoney} from '~/utils/format'
 
 const store = useWorkspaceStore()
+const ui = useUiStore()
 </script>
 
 <template>
@@ -30,7 +31,7 @@ const store = useWorkspaceStore()
         <section class="page-money__ledger">
             <header class="page-money__ledger-head">
                 <h2 class="page-money__ledger-title">Лента операций</h2>
-                <UiButton variant="ghost">Добавить запись</UiButton>
+                <UiButton variant="ghost" @click="ui.openMoney()">Добавить запись</UiButton>
             </header>
             <ul class="stagger">
                 <li v-for="row in store.money" :key="row.id" class="page-money__op">
@@ -39,18 +40,27 @@ const store = useWorkspaceStore()
                         :class="row.kind === 'in' ? 'page-money__op-mark_in' : 'page-money__op-mark_out'"
                         aria-hidden="true"
                     />
-                    <div class="page-money__op-body">
+                    <button type="button" class="page-money__op-body" @click="ui.openMoney(row)">
                         <p class="page-money__op-label">{{ row.label }}</p>
                         <p class="page-money__op-meta">{{ formatDay(row.at) }}</p>
-                    </div>
+                    </button>
                     <p
                         class="page-money__op-amount"
                         :class="row.kind === 'in' ? 'page-money__op-amount_in' : 'page-money__op-amount_out'"
                     >
                         {{ row.kind === 'in' ? '+' : '−' }}{{ formatMoney(row.amount) }}
                     </p>
+                    <button
+                        type="button"
+                        class="page-money__op-remove"
+                        aria-label="Удалить"
+                        @click="store.removeMoney(row.id)"
+                    >
+                        Удалить
+                    </button>
                 </li>
             </ul>
+            <p v-if="!store.money.length" class="page-money__empty">Пока нет операций.</p>
         </section>
     </div>
 </template>

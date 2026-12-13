@@ -7,6 +7,12 @@
     flex-direction: column;
     gap: 2rem;
 
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
     &__pulse {
         padding: 1.5rem;
         border-radius: $radius-20;

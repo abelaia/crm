@@ -2,12 +2,14 @@
 import {PAGE_META} from '@/constants/navigation'
 
 const route = useRoute()
+const ui = useUiStore()
 
 const meta = computed(() => {
-    const hit = Object.entries(PAGE_META).find(([path]) =>
-        path === '/' ? route.path === '/' : route.path.startsWith(path),
+    const entries = Object.entries(PAGE_META).sort((a, b) => b[0].length - a[0].length)
+    const hit = entries.find(([path]) =>
+        path === '/app' ? route.path === '/app' : route.path.startsWith(path),
     )
-    return hit?.[1] ?? {title: 'Нить', lead: ''}
+    return hit?.[1] ?? {title: 'Наряд', lead: ''}
 })
 </script>
 
@@ -18,15 +20,21 @@ const meta = computed(() => {
             <p class="app-topbar__lead">{{ meta.lead }}</p>
         </div>
         <div class="app-topbar__actions">
+            <div class="app-topbar__search-wrap">
+                <button
+                    type="button"
+                    class="app-topbar__btn app-topbar__btn_ghost"
+                    @click="ui.toggleSearch()"
+                >
+                    Поиск
+                </button>
+                <GlobalSearch />
+            </div>
             <button
                 type="button"
-                class="app-topbar__btn app-topbar__btn_ghost"
-                disabled
-                title="Скоро"
+                class="app-topbar__btn app-topbar__btn_primary"
+                @click="ui.openJob()"
             >
-                Поиск
-            </button>
-            <button type="button" class="app-topbar__btn app-topbar__btn_primary">
                 Новый заказ
             </button>
         </div>

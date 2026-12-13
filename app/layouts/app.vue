@@ -9,6 +9,7 @@
                 </div>
             </main>
         </div>
+        <AppModals />
     </div>
 </template>
 

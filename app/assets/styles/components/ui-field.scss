@@ -1,0 +1,54 @@
+@use '../shared' as *;
+
+.ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.85rem;
+
+    &__label {
+        font-size: var(--font-size-sm);
+        font-weight: 550;
+        color: var(--color-ink-soft);
+    }
+
+    &__control {
+        width: 100%;
+        min-height: 2.5rem;
+        padding: 0.55rem 0.8rem;
+        border-radius: $radius-10;
+        border: 1px solid var(--color-line);
+        background: var(--color-sheet);
+        transition:
+            border-color $duration $ease-out,
+            box-shadow $duration $ease-out,
+            background $duration $ease-out;
+
+        @include hover {
+            border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-line));
+        }
+
+        &:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            background: var(--color-sheet-raised);
+            box-shadow: 0 0 0 3px var(--color-accent-ring);
+        }
+    }
+
+    textarea#{&}__control,
+    &__control[type='textarea'] {
+        min-height: 5rem;
+        resize: vertical;
+    }
+
+    &__hint {
+        font-size: var(--font-size-xs);
+        color: var(--color-faint);
+    }
+
+    &__error {
+        font-size: var(--font-size-xs);
+        color: var(--color-bad);
+    }
+}

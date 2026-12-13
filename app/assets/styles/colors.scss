@@ -1,43 +1,60 @@
-// Workshop blotter palette — cool desk, verdigris accent
+// Наряд — clear bank-green: mint air, emerald action, soft sand accent
+// Avoids muddy olive / grey-green sludge
 :root {
-    --color-ground: #dce2e8;
-    --color-ground-deep: #cfd6de;
-    --color-sheet: #f7f8fa;
+    --color-ground: #eef8f4;
+    --color-ground-deep: #d8f0e6;
+    --color-sheet: #f6fcf9;
     --color-sheet-raised: #ffffff;
-    --color-ink: #1a2330;
-    --color-ink-soft: #3d4756;
-    --color-muted: #667384;
-    --color-faint: #8b95a3;
-    --color-line: #c8d0d9;
-    --color-line-soft: #dde3ea;
+    --color-ink: #10241a;
+    --color-ink-soft: #2f4a3b;
+    --color-muted: #5b7466;
+    --color-faint: #8aa093;
+    --color-line: #cfe3d7;
+    --color-line-soft: #e3f0e8;
 
-    --color-accent: #2a6f6b;
-    --color-accent-hover: #235e5a;
-    --color-accent-pressed: #1d504d;
-    --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, var(--color-sheet));
-    --color-accent-ring: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    /* Clear emerald — cool mint undertone, not grass/olive */
+    --color-accent: #0f9f6e;
+    --color-accent-hover: #0b8a5e;
+    --color-accent-pressed: #09734f;
+    --color-accent-soft: #e3f8f0;
+    --color-accent-ring: color-mix(in srgb, var(--color-accent) 28%, transparent);
+    --color-accent-mist: color-mix(in srgb, var(--color-accent) 14%, transparent);
 
-    --color-good: #3a6b52;
-    --color-good-soft: color-mix(in srgb, var(--color-good) 12%, var(--color-sheet));
-    --color-warn: #9a6234;
-    --color-warn-soft: color-mix(in srgb, var(--color-warn) 12%, var(--color-sheet));
-    --color-bad: #8f3f3a;
-    --color-bad-soft: color-mix(in srgb, var(--color-bad) 12%, var(--color-sheet));
+    /* Warm sand — secondary, sparingly */
+    --color-sand: #d2b36a;
+    --color-sand-soft: #f7f1e3;
+
+    --color-good: #0f9f6e;
+    --color-good-soft: #e3f8f0;
+    --color-warn: #c4892d;
+    --color-warn-soft: #f8efdf;
+    --color-bad: #c4574d;
+    --color-bad-soft: #f8e9e7;
+
+    /* Glass */
+    --glass-bg: color-mix(in srgb, #ffffff 66%, transparent);
+    --glass-bg-strong: color-mix(in srgb, #ffffff 82%, transparent);
+    --glass-border: color-mix(in srgb, #ffffff 58%, var(--color-line));
+    --glass-shine: color-mix(in srgb, #ffffff 74%, transparent);
 
     --font-family: 'Onest', system-ui, sans-serif;
+    --font-display: 'Onest', system-ui, sans-serif;
     --font-size-xs: 0.75rem;
     --font-size-sm: 0.875rem;
     --font-size-md: 1rem;
     --font-size-lg: 1.125rem;
     --font-size-xl: 1.375rem;
     --font-size-2xl: 1.75rem;
-    --font-size-3xl: 2.25rem;
-    --line-height-tight: 1.2;
+    --font-size-3xl: 2.35rem;
+    --font-size-4xl: 3rem;
+    --line-height-tight: 1.15;
     --line-height-snug: 1.35;
     --line-height-body: 1.5;
-    --letter-spacing-tight: -0.02em;
+    --letter-spacing-tight: -0.025em;
 
-    --selection-bg: color-mix(in srgb, var(--color-accent) 28%, white);
-    --scrollbar-thumb: color-mix(in srgb, var(--color-ink) 22%, transparent);
-    --scrollbar-thumb-hover: color-mix(in srgb, var(--color-ink) 38%, transparent);
+    --selection-bg: color-mix(in srgb, var(--color-accent) 22%, white);
+    --scrollbar-thumb: color-mix(in srgb, var(--color-ink) 20%, transparent);
+    --scrollbar-thumb-hover: color-mix(in srgb, var(--color-ink) 36%, transparent);
+
+    --brand-name: 'Наряд';
 }

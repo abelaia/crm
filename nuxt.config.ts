@@ -15,12 +15,12 @@ export default defineNuxtConfig({
     app: {
         head: {
             htmlAttrs: {lang: 'ru'},
-            title: 'Нить',
+            title: 'Наряд',
             meta: [
                 {charset: 'utf-8'},
                 {name: 'viewport', content: 'width=device-width, initial-scale=1'},
-                {name: 'description', content: 'Клиенты, заказы и деньги — в одном спокойном рабочем месте'},
-                {name: 'theme-color', content: '#2A6F6B'},
+                {name: 'description', content: 'Клиенты, заказы и деньги — без табличного хаоса'},
+                {name: 'theme-color', content: '#0F9F6E'},
             ],
             link: [
                 {rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg'},

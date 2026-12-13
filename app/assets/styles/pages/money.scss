@@ -75,6 +75,12 @@
         }
     }
 
+    &__empty {
+        padding: 1.5rem 0;
+        text-align: center;
+        color: var(--color-muted);
+    }
+
     &__op {
         display: flex;
         align-items: center;
@@ -106,6 +112,12 @@
         &-body {
             flex: 1;
             min-width: 0;
+            text-align: left;
+            transition: opacity $duration $ease-out;
+
+            @include hover {
+                opacity: 0.75;
+            }
         }
 
         &-label {
@@ -128,6 +140,16 @@
             }
 
             &_out {
+                color: var(--color-bad);
+            }
+        }
+
+        &-remove {
+            font-size: var(--font-size-xs);
+            color: var(--color-faint);
+            transition: color $duration $ease-out;
+
+            @include hover {
                 color: var(--color-bad);
             }
         }

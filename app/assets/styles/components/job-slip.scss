@@ -20,6 +20,13 @@
         transform: translateY(-2px);
     }
 
+    &__link {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        color: inherit;
+    }
+
     &__top {
         display: flex;
         justify-content: space-between;

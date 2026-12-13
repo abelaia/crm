@@ -1,0 +1,59 @@
+@use '../shared' as *;
+
+.settings-page {
+    display: grid;
+    gap: 1rem;
+    max-width: 40rem;
+
+    &__card {
+        padding: 1.25rem 1.35rem;
+        @include glass-tile($radius-14);
+    }
+
+    &__title {
+        margin: 0 0 0.35rem;
+        font-size: var(--font-size-lg);
+        font-weight: 650;
+    }
+
+    &__lead {
+        margin: 0 0 1rem;
+        color: var(--color-muted);
+        line-height: var(--line-height-snug);
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        margin-top: 1rem;
+    }
+
+    &__ok {
+        font-size: var(--font-size-sm);
+        color: var(--color-accent);
+        font-weight: 500;
+    }
+
+    &__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.45rem;
+    }
+
+    &__muted {
+        color: var(--color-faint);
+    }
+
+    &__link {
+        font-weight: 600;
+        color: var(--color-accent);
+        text-decoration: none;
+
+        @include hover {
+            color: var(--color-accent-hover);
+        }
+    }
+}

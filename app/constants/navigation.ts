@@ -1,27 +1,37 @@
 export const NAV_LINKS = [
-    {to: '/', label: 'Сегодня', icon: 'today'},
-    {to: '/orders', label: 'Заказы', icon: 'orders'},
-    {to: '/clients', label: 'Клиенты', icon: 'clients'},
-    {to: '/money', label: 'Деньги', icon: 'money'},
+    {to: '/app', label: 'Сегодня', icon: 'today'},
+    {to: '/app/orders', label: 'Заказы', icon: 'orders'},
+    {to: '/app/clients', label: 'Клиенты', icon: 'clients'},
+    {to: '/app/money', label: 'Деньги', icon: 'money'},
+    {to: '/app/estimate', label: 'Смета', icon: 'estimate'},
+    {to: '/app/settings', label: 'Настройки', icon: 'settings'},
 ] as const
 
 export type NavLink = (typeof NAV_LINKS)[number]
 
 export const PAGE_META: Record<string, {title: string; lead: string}> = {
-    '/': {
+    '/app': {
         title: 'Сегодня',
         lead: 'Что открыто и куда смотреть в первую очередь',
     },
-    '/orders': {
+    '/app/orders': {
         title: 'Заказы',
-        lead: 'Доска статусов — смените этап у карточки',
+        lead: 'Доска статусов — от заявки до выдачи',
     },
-    '/clients': {
+    '/app/clients': {
         title: 'Клиенты',
-        lead: 'Люди и компании, с которыми вы работаете',
+        lead: 'База и история без лишней CRM-мишуры',
     },
-    '/money': {
+    '/app/money': {
         title: 'Деньги',
-        lead: 'Приходы и расходы без лишней бухгалтерии',
+        lead: 'Приходы, расходы и остаток по кассе',
+    },
+    '/app/estimate': {
+        title: 'Смета',
+        lead: 'Считайте работу и материалы, затем оформите заказ',
+    },
+    '/app/settings': {
+        title: 'Настройки',
+        lead: 'Мастерская, команда и данные',
     },
 }

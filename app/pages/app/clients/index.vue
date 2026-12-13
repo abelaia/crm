@@ -1,16 +1,21 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import {formatDay} from '~/utils/format'
 
 const store = useWorkspaceStore()
+const ui = useUiStore()
 const query = ref('')
 
 const filtered = computed(() => {
     const q = query.value.trim().toLowerCase()
-    if (!q) return store.clients
-    return store.clients.filter(c =>
-        c.name.toLowerCase().includes(q)
-        || c.phone.includes(q)
-        || c.note.toLowerCase().includes(q),
+    const list = store.clients.map(client => ({
+        client,
+        stats: store.clientStats(client.id),
+    }))
+    if (!q) return list
+    return list.filter(({client}) =>
+        client.name.toLowerCase().includes(q)
+        || client.phone.includes(q)
+        || client.note.toLowerCase().includes(q),
     )
 })
 </script>
@@ -27,7 +32,7 @@ const filtered = computed(() => {
                     autocomplete="off"
                 >
             </label>
-            <UiButton variant="quiet">Добавить клиента</UiButton>
+            <UiButton variant="quiet" @click="ui.openClient()">Добавить клиента</UiButton>
         </div>
 
         <div class="page-clients__sheet">
@@ -38,20 +43,20 @@ const filtered = computed(() => {
                 <span>Был</span>
             </div>
             <ul class="page-clients__list stagger">
-                <li v-for="client in filtered" :key="client.id">
-                    <button type="button" class="page-clients__row">
+                <li v-for="{client, stats} in filtered" :key="client.id">
+                    <NuxtLink :to="`/app/clients/${client.id}`" class="page-clients__row">
                         <span class="page-clients__who">
                             <span class="page-clients__name">{{ client.name }}</span>
                             <span v-if="client.note" class="page-clients__note">{{ client.note }}</span>
                         </span>
-                        <span class="page-clients__phone">{{ client.phone }}</span>
-                        <span class="page-clients__jobs">{{ client.jobsCount }}</span>
-                        <span class="page-clients__when">{{ formatDay(client.lastAt) }}</span>
-                    </button>
+                        <span class="page-clients__phone">{{ client.phone || '—' }}</span>
+                        <span class="page-clients__jobs">{{ stats.jobsCount }}</span>
+                        <span class="page-clients__when">{{ stats.lastAt ? formatDay(stats.lastAt) : '—' }}</span>
+                    </NuxtLink>
                 </li>
             </ul>
             <p v-if="!filtered.length" class="page-clients__empty">
-                Никого не нашли по этому запросу.
+                Никого не нашли. Добавьте первого клиента.
             </p>
         </div>
     </div>

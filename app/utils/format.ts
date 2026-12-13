@@ -10,10 +10,11 @@ const dayFmt = new Intl.DateTimeFormat('ru-RU', {
 })
 
 export function formatMoney(value: number) {
-    return moneyFmt.format(value)
+    return moneyFmt.format(value || 0)
 }
 
 export function formatDay(iso: string) {
+    if (!iso) return '—'
     return dayFmt.format(new Date(iso))
 }
 
@@ -23,4 +24,11 @@ export function todayLabel() {
         day: 'numeric',
         month: 'long',
     }).format(new Date())
+}
+
+export function parseAmount(raw: string | number) {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0
+    const cleaned = raw.replace(/\s/g, '').replace(',', '.')
+    const value = Number(cleaned)
+    return Number.isFinite(value) ? value : 0
 }

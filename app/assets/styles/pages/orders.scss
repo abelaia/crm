@@ -1,12 +1,23 @@
 @use '../shared' as *;
 
 .page-orders {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(15rem, 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 1rem;
-    align-items: start;
-    overflow-x: auto;
-    padding-bottom: 0.5rem;
+
+    &__toolbar {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    &__board {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(15rem, 1fr));
+        gap: 1rem;
+        align-items: start;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+    }
 
     &__column {
         min-width: 0;

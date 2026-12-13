@@ -1,0 +1,77 @@
+@use '../shared' as *;
+
+.glass-slot {
+    $self: &;
+
+    position: relative;
+    aspect-ratio: var(--glass-slot-aspect, 16 / 10);
+    overflow: hidden;
+    @include glass-panel($radius-20);
+
+    &_rounded_md {
+        border-radius: $radius-14;
+    }
+
+    &_rounded_lg {
+        border-radius: $radius-20;
+    }
+
+    &_rounded_xl {
+        border-radius: $radius-28;
+    }
+
+    &__img {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+    }
+
+    &_ready {
+        box-shadow:
+            0 1px 0 var(--glass-shine) inset,
+            0 16px 48px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    }
+
+    &_ready &__img {
+        opacity: 1;
+    }
+
+    &__placeholder {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 1.25rem;
+        background:
+            linear-gradient(135deg, color-mix(in srgb, white 55%, transparent), transparent 55%),
+            linear-gradient(180deg, var(--color-accent-soft), color-mix(in srgb, var(--color-sand-soft) 70%, white));
+    }
+
+    &__shine {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            115deg,
+            transparent 35%,
+            color-mix(in srgb, white 45%, transparent) 48%,
+            transparent 62%
+        );
+        opacity: 0.55;
+        pointer-events: none;
+    }
+
+    &__label {
+        position: relative;
+        z-index: 1;
+        max-width: 16rem;
+        text-align: center;
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+        color: var(--color-muted);
+        line-height: var(--line-height-snug);
+    }
+}
