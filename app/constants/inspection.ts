@@ -12,6 +12,17 @@ export const BODY_ZONES = [
     {id: 'trunk', label: 'Багажник', x: 40, y: 62, w: 20, h: 14},
 ] as const
 
+export const ZONE_WORK: Record<string, string> = {
+    hood: 'Полировка капота',
+    'door-l': 'Устранение царапины на двери',
+    'door-r': 'Устранение царапины на двери',
+    'seat-side': 'Ремонт боковины сиденья',
+    'seat-foam': 'Ремонт наполнителя',
+    'seat-heat': 'Ремонт подогрева',
+    'seat-cover': 'Замена обивки',
+    trunk: 'Оклейка багажника',
+}
+
 export const SEAT_ZONES = [
     {id: 'seat-side', label: 'Боковина сиденья'},
     {id: 'seat-foam', label: 'Наполнитель'},

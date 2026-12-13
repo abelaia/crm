@@ -33,6 +33,11 @@ function savePrefs() {
             <h2 class="page-detail__title">{{ car.make }} {{ car.model }}</h2>
             <p class="page-detail__lead">{{ car.plate || 'без номера' }} · VIN {{ car.vin || '—' }}</p>
             <p class="page-detail__lead">Владелец: {{ owner?.name || '—' }}</p>
+            <p class="page-detail__lead">Данные прошлого владельца скрыты.</p>
+            <select class="ui-field__control" @change="fleet.transferOwnership(car.id, ($event.target as HTMLSelectElement).value)">
+                <option value="">Сменить владельца</option>
+                <option v-for="client in store.clients" :key="client.id" :value="client.id">{{ client.name }}</option>
+            </select>
         </section>
         <section class="page-detail__panel">
             <h3 class="page-detail__panel-title">Предпочтения ателье</h3>

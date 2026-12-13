@@ -56,6 +56,9 @@ async function remove() {
             </div>
         </section>
 
+        <p v-for="row in useOpsStore().state.followups.filter(item => item.clientId === client.id)" :key="row.id" class="page-detail__lead">
+            Отложено: {{ row.title }} до {{ row.due }}
+        </p>
         <div class="page-detail__grid">
             <section class="page-detail__panel">
                 <h3 class="page-detail__panel-title">История заказов</h3>

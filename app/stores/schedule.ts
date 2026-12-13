@@ -12,6 +12,7 @@ export interface Booking {
     resourceId: string
     startsAt: number
     endsAt: number
+    status?: 'pending' | 'confirmed'
 }
 
 const STORAGE_KEY = 'nit-schedule-v1'
@@ -56,6 +57,7 @@ export const useScheduleStore = defineStore('schedule', () => {
             resourceId: input.resourceId,
             startsAt: input.startsAt,
             endsAt: input.endsAt,
+            status: input.status || 'confirmed',
         }
         const conflicts = findConflicts(bookings.value as TimeRange[], next)
         if (conflicts.length) return {ok: false as const, conflicts, row: next}
@@ -75,5 +77,16 @@ export const useScheduleStore = defineStore('schedule', () => {
         return bookings.value.filter(row => row.startsAt < end && row.endsAt > start)
     }
 
-    return {bookings, hydrate, saveBooking, removeBooking, forDay}
+    function forRange(fromIso: string, days: number) {
+        const start = new Date(`${fromIso}T00:00:00`).getTime()
+        const end = start + days * 86400000
+        return bookings.value.filter(row => row.startsAt < end && row.endsAt > start)
+    }
+
+    function confirmBooking(id: string) {
+        const row = bookings.value.find(item => item.id === id)
+        if (row) row.status = 'confirmed'
+    }
+
+    return {bookings, hydrate, saveBooking, removeBooking, forDay, forRange, confirmBooking}
 })

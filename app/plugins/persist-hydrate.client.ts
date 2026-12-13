@@ -7,6 +7,7 @@ export default defineNuxtPlugin({
         useFleetStore().hydrate()
         useScheduleStore().hydrate()
         useShareStore().hydrate()
+        useOpsStore().hydrate()
         useSessionStore().refresh()
     },
 })

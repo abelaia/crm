@@ -4,6 +4,7 @@ import type {EstimateLine} from '@/composables/useEstimateDraft'
 import {snapshotEstimate} from '@/utils/estimateMath'
 import {formatMoney} from '~/utils/format'
 import {createId, todayIso} from '@/utils/id'
+import {atelierDefaults} from '@/utils/estimateVariants'
 
 const ui = useUiStore()
 const toast = useToastStore()
@@ -96,6 +97,12 @@ function printEstimate() {
                 <UiButton variant="ghost" @click="resetDraft">Очистить</UiButton>
                 <UiButton variant="ghost" @click="printEstimate">Печать</UiButton>
                 <UiButton @click="createOrder">Создать заказ</UiButton>
+                <UiButton
+                    v-for="item in atelierDefaults()"
+                    :key="item.id"
+                    variant="ghost"
+                    @click="title = item.title; discount = 0; lines = [{id: createId('e'), kind: 'work', title: item.note, qty: 1, price: item.total}]"
+                >{{ item.title }}</UiButton>
             </div>
         </div>
 

@@ -2,10 +2,14 @@
 import type {MoneyPeriod} from '@/stores/settings'
 import {formatDay, formatMoney} from '~/utils/format'
 
+import {todayIso} from '@/utils/id'
+
 const store = useWorkspaceStore()
 const settings = useSettingsStore()
 const ui = useUiStore()
 const toast = useToastStore()
+const ops = useOpsStore()
+const transferAmount = ref(1000)
 
 const periods: {value: MoneyPeriod; label: string}[] = [
     {value: 'month', label: 'Месяц'},
@@ -54,7 +58,13 @@ async function removeRow(id: string) {
             </div>
         </section>
 
-        <p class="page-money__note">К получению по заказам ({{ formatMoney(store.totalReceivable) }}) не зависит от периода кассы. Показатель выше — движение денег за выбранный срок, не остаток в ящике.</p>
+        <p class="page-money__note">
+            К получению по заказам ({{ formatMoney(store.totalReceivable) }}) не зависит от периода кассы.
+            Счета:
+            <span v-for="account in ops.balances()" :key="account.id"> {{ account.title }} {{ formatMoney(account.balance) }}.</span>
+            Перевод между своими счетами не увеличивает выручку.
+        </p>
+        <UiButton variant="ghost" @click="ops.addLedger({accountId: 'acc-cash', counterpartyAccountId: 'acc-card', amount: transferAmount, at: todayIso(), kind: 'transfer', label: 'С сейфа на карту'})">Перевести 1 000 ₽ на карту</UiButton>
         <div class="page-money__period">
             <button
                 v-for="item in periods"

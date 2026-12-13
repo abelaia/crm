@@ -15,6 +15,7 @@ export interface Vehicle {
     threadColor?: string
     leather?: string
     supplier?: string
+    previousClientId?: string | null
 }
 
 export type VehicleInput = Omit<Vehicle, 'id'> & {id?: string}
@@ -103,5 +104,13 @@ export const useFleetStore = defineStore('fleet', () => {
         vehicles.value = vehicles.value.filter(row => row.id !== id)
     }
 
-    return {vehicles, hydrate, vehiclesForClient, getVehicle, searchVehicles, saveVehicle, removeVehicle}
+    function transferOwnership(id: string, nextClientId: string) {
+        const row = vehicles.value.find(item => item.id === id)
+        if (!row || row.clientId === nextClientId) return null
+        row.previousClientId = row.clientId
+        row.clientId = nextClientId
+        return row
+    }
+
+    return {vehicles, hydrate, vehiclesForClient, getVehicle, searchVehicles, saveVehicle, removeVehicle, transferOwnership}
 })

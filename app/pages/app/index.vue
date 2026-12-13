@@ -104,6 +104,14 @@ function applyVoice() {
                 <p v-if="!store.money.length">Операций пока нет</p>
             </section>
         </div>
+        <p class="today-hint">
+            <NuxtLink to="/app/stock">Склад</NuxtLink> ·
+            <NuxtLink to="/app/leads">Обращения</NuxtLink> ·
+            <NuxtLink to="/app/analytics">Аналитика</NuxtLink> ·
+            <NuxtLink to="/app/portfolio">Портфолио</NuxtLink> ·
+            <NuxtLink to="/app/trim">Примерка</NuxtLink> ·
+            <NuxtLink to="/book">Запись с сайта</NuxtLink>
+        </p>
         <section class="suppliers">
             <header><h2>Материалы и идеи</h2><NuxtLink to="/app/settings">Изменить <Glyph name="settings" /></NuxtLink></header>
             <ResourceLinks />

@@ -6,6 +6,7 @@ export const NAV_LINKS = [
     {to: '/app/cars', label: 'Авто', icon: 'orders'},
     {to: '/app/money', label: 'Деньги', icon: 'money'},
     {to: '/app/estimate', label: 'Смета', icon: 'estimate'},
+    {to: '/app/stock', label: 'Склад', icon: 'estimate'},
     {to: '/app/settings', label: 'Настройки', icon: 'settings'},
 ] as const
 
@@ -47,5 +48,25 @@ export const PAGE_META: Record<string, {title: string; lead: string}> = {
     '/app/account': {
         title: 'Сервер',
         lead: 'Вход сотрудников и общая база мастерской',
+    },
+    '/app/stock': {
+        title: 'Склад',
+        lead: 'Партии, обрезки, резерв и списание',
+    },
+    '/app/leads': {
+        title: 'Обращения',
+        lead: 'Источники, отказы и повторные визиты',
+    },
+    '/app/analytics': {
+        title: 'Аналитика',
+        lead: 'Касса отдельно от прибыли готовых работ',
+    },
+    '/app/portfolio': {
+        title: 'Портфолио',
+        lead: 'Только разрешённые фото результата',
+    },
+    '/app/trim': {
+        title: 'Примерка',
+        lead: 'Цвет и строчка на одном сиденье',
     },
 }

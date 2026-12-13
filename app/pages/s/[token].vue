@@ -26,12 +26,14 @@ onMounted(async () => {
             shop: useSettingsStore().shopName,
             title: job.title,
             status: job.status,
+            stage: job.stage,
             due: job.due,
             amount: job.amount,
             paid: store.paidForJob(job.id),
             debt: store.jobDebt(job.id),
             clientName: job.clientName,
             estimate: job.estimate,
+            car: job.vehicleId ? useFleetStore().getVehicle(job.vehicleId) : null,
         }
     }
 })
@@ -45,7 +47,8 @@ onMounted(async () => {
             <h1>{{ payload.title }}</h1>
             <p>{{ payload.clientName }}</p>
             <p>К оплате {{ formatMoney(Number(payload.amount || 0)) }}, внесено {{ formatMoney(Number(payload.paid || 0)) }}, долг {{ formatMoney(Number(payload.debt || 0)) }}</p>
-            <p>Срок {{ payload.due }}</p>
+            <p>Этап {{ payload.stage || payload.status }} · выдача {{ payload.due }}</p>
+            <p v-if="payload.car">{{ (payload.car as {make?: string; model?: string}).make }} {{ (payload.car as {model?: string}).model }}</p>
         </article>
         <p v-else>Открываем заказ…</p>
     </main>
