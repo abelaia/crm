@@ -68,3 +68,16 @@ export function canWriteOff(moves: StockMove[], itemId: string, jobId: string, q
 export function preventDoubleWriteoff(moves: StockMove[], itemId: string, jobId: string) {
     return !moves.some(move => move.itemId === itemId && move.jobId === jobId && (move.kind === 'issue' || move.kind === 'writeoff'))
 }
+
+export function matchStockQuery(item: StockItem, query: string) {
+    const q = query.trim().toLowerCase()
+    if (!q) return true
+    return [item.title, item.sku, item.color, item.supplier, item.kind]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+}
+
+export function isLowStock(item: StockItem, availableQty: number) {
+    return availableQty <= item.minQty
+}

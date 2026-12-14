@@ -3,6 +3,7 @@ import {useDb} from '../../db'
 import {memberships, users, workshops} from '../../db/schema'
 import {createId} from '../../utils/id'
 import {hashPassword} from '../../utils/password'
+import {clientIp, rateLimit} from '../../utils/rateLimit'
 import {createSession, setSessionCookie, writeAudit} from '../../utils/session'
 
 function cleanEmail(value: unknown) {
@@ -10,6 +11,7 @@ function cleanEmail(value: unknown) {
 }
 
 export default defineEventHandler(async (event) => {
+    rateLimit('register', clientIp(event), 10, 60 * 60_000)
     const body = await readBody(event) as Record<string, unknown>
     const email = cleanEmail(body.email)
     const name = String(body.name || '').trim().slice(0, 80)

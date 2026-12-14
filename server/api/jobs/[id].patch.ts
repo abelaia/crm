@@ -3,6 +3,7 @@ import {useDb} from '../../db'
 import {jobs} from '../../db/schema'
 import {can} from '../../utils/access'
 import {requireActor, writeAudit} from '../../utils/session'
+import {assertMemberInWorkshop, assertVehicleInWorkshop} from '../../utils/tenant'
 
 export default defineEventHandler(async (event) => {
     const actor = await requireActor(event)
@@ -24,6 +25,22 @@ export default defineEventHandler(async (event) => {
     if (actor.membership.role === 'master' && current.assigneeId && current.assigneeId !== actor.user.id) {
         throw createError({statusCode: 403, statusMessage: 'forbidden'})
     }
+
+    let vehicleId = current.vehicleId
+    if (body.vehicleId !== undefined) {
+        vehicleId = body.vehicleId ? String(body.vehicleId) : null
+        if (vehicleId) await assertVehicleInWorkshop(actor.workshop.id, vehicleId, current.clientId)
+    }
+
+    let assigneeId = current.assigneeId
+    if (body.assigneeId !== undefined) {
+        if (!can(actor.membership.role, 'jobs.assign', actor.membership)) {
+            throw createError({statusCode: 403, statusMessage: 'forbidden'})
+        }
+        assigneeId = body.assigneeId ? String(body.assigneeId) : null
+        if (assigneeId) await assertMemberInWorkshop(actor.workshop.id, assigneeId)
+    }
+
     const next = {
         title: body.title != null ? String(body.title).slice(0, 160) : current.title,
         status: body.status != null ? String(body.status) : current.status,
@@ -31,8 +48,8 @@ export default defineEventHandler(async (event) => {
         amount: body.amount != null ? Math.max(0, Math.round(Number(body.amount) || 0)) : current.amount,
         due: body.due != null ? String(body.due) : current.due,
         materials: body.materials != null ? String(body.materials).slice(0, 800) : current.materials,
-        vehicleId: body.vehicleId === undefined ? current.vehicleId : (body.vehicleId ? String(body.vehicleId) : null),
-        assigneeId: body.assigneeId === undefined ? current.assigneeId : (body.assigneeId ? String(body.assigneeId) : null),
+        vehicleId,
+        assigneeId,
         costs: body.costs === undefined ? current.costs : body.costs,
         version: current.version + 1,
         updatedAt: new Date(),

@@ -24,7 +24,7 @@
 
 - `devtools` отключены в production.
 - Заголовки: `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`.
-- Следующий этап: API с сессией/JWT, rate limit, серверная валидация (дублирует клиентскую).
+- API: сессии httpOnly, роли, tenant-проверки `clientId`/`vehicleId`, `jobs.assign` отдельно от `jobs.write`, idempotency платежей в транзакции, rate limit логина и регистрации по socket IP (не по поддельному `X-Forwarded-For`). За прокси включить `TRUST_PROXY=1`.
 
 ## Сообщить о проблеме
 

@@ -2,23 +2,11 @@ import {eq} from 'drizzle-orm'
 import {useDb} from '../../db'
 import {memberships, users, workshops} from '../../db/schema'
 import {verifyPassword} from '../../utils/password'
+import {clientIp, rateLimit} from '../../utils/rateLimit'
 import {createSession, setSessionCookie} from '../../utils/session'
 
-const hits = new Map<string, {n: number; t: number}>()
-
-function rateLimit(ip: string) {
-    const now = Date.now()
-    const row = hits.get(ip)
-    if (!row || now - row.t > 15 * 60_000) {
-        hits.set(ip, {n: 1, t: now})
-        return
-    }
-    row.n += 1
-    if (row.n > 20) throw createError({statusCode: 429, statusMessage: 'too_many_attempts'})
-}
-
 export default defineEventHandler(async (event) => {
-    rateLimit(getRequestIP(event, {xForwardedFor: true}) || 'local')
+    rateLimit('login', clientIp(event), 20, 15 * 60_000)
     const body = await readBody(event) as Record<string, unknown>
     const email = String(body.email || '').trim().toLowerCase()
     const password = String(body.password || '')

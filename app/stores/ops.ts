@@ -1,3 +1,4 @@
+import {STOCK_CATALOG} from '@/constants/stockCatalog'
 import {createId, todayIso} from '@/utils/id'
 import {sanitizeText} from '@/utils/sanitize'
 import {
@@ -83,17 +84,56 @@ interface OpsState {
     mailingPaused: boolean
 }
 
+function catalogItems(): StockItem[] {
+    return STOCK_CATALOG.map((row, index) => ({
+        ...row,
+        id: `cat_${String(index + 1).padStart(3, '0')}`,
+    }))
+}
+
+function mergeStock(savedItems: StockItem[] | undefined, savedLots: StockLot[] | undefined, savedMoves: StockMove[] | undefined) {
+    const catalog = catalogItems()
+    const bySku = new Map(catalog.map((item) => [item.sku.toLowerCase(), item]))
+    const idMap = new Map<string, string>()
+    const custom: StockItem[] = []
+
+    for (const row of savedItems || []) {
+        const key = (row.sku || '').toLowerCase()
+        const hit = key ? bySku.get(key) : undefined
+        if (hit) {
+            idMap.set(row.id, hit.id)
+            bySku.set(key, {
+                ...hit,
+                ...row,
+                id: hit.id,
+                title: row.title || hit.title,
+                sku: hit.sku,
+            })
+        }
+        else {
+            custom.push(row)
+            idMap.set(row.id, row.id)
+        }
+    }
+
+    const items = [...bySku.values(), ...custom]
+    const remap = (id: string) => idMap.get(id) || id
+    const lots = (savedLots?.length ? savedLots : [
+        {id: 'l1', itemId: 'cat_001', batch: 'A-12', qty: 8, remnantW: 65, remnantH: 45},
+        {id: 'l2', itemId: 'cat_024', batch: 'C-3', qty: 400},
+        {id: 'l3', itemId: 'cat_004', batch: 'N-7', qty: 3},
+    ]).map((lot) => ({...lot, itemId: remap(lot.itemId)}))
+    const moves = (savedMoves || []).map((move) => ({...move, itemId: remap(move.itemId)}))
+
+    return {items, lots, moves}
+}
+
 function seed(): OpsState {
+    const merged = mergeStock(undefined, undefined, undefined)
     return {
-        items: [
-            {id: 'i1', title: 'Алькантара чёрная', sku: 'ALC-BLK', kind: 'leather', color: 'чёрный', unit: 'м', buy: 4200, sell: 0, minQty: 3, supplier: 'Юг-кожа', widthMm: 1400},
-            {id: 'i2', title: 'Керамика 50 мл', sku: 'CER-50', kind: 'chemical', color: '', unit: 'мл', buy: 90, sell: 0, minQty: 100, supplier: 'DetailLab'},
-        ],
-        lots: [
-            {id: 'l1', itemId: 'i1', batch: 'A-12', qty: 8, remnantW: 65, remnantH: 45},
-            {id: 'l2', itemId: 'i2', batch: 'C-3', qty: 400},
-        ],
-        moves: [],
+        items: merged.items,
+        lots: merged.lots,
+        moves: merged.moves,
         photos: [],
         marks: [],
         followups: [],
@@ -111,14 +151,23 @@ function seed(): OpsState {
 }
 
 function load(): OpsState {
-    if (!import.meta.client) return seed()
+    const base = seed()
+    if (!import.meta.client) return base
     try {
         const raw = localStorage.getItem(STORAGE_KEY)
-        if (!raw) return seed()
-        return {...seed(), ...JSON.parse(raw)}
+        if (!raw) return base
+        const parsed = JSON.parse(raw) as Partial<OpsState>
+        const stock = mergeStock(parsed.items, parsed.lots, parsed.moves)
+        return {
+            ...base,
+            ...parsed,
+            items: stock.items,
+            lots: stock.lots,
+            moves: stock.moves,
+        }
     }
     catch {
-        return seed()
+        return base
     }
 }
 

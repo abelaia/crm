@@ -12,7 +12,10 @@ export default defineEventHandler(async (event) => {
     }
     const [job] = await db.select().from(jobs).where(and(eq(jobs.id, link.jobId), eq(jobs.workshopId, link.workshopId))).limit(1)
     const [client] = job
-        ? await db.select().from(clients).where(eq(clients.id, job.clientId)).limit(1)
+        ? await db.select().from(clients).where(and(
+            eq(clients.id, job.clientId),
+            eq(clients.workshopId, link.workshopId),
+        )).limit(1)
         : []
     const [workshop] = await db.select().from(workshops).where(eq(workshops.id, link.workshopId)).limit(1)
     if (!job || !workshop) throw createError({statusCode: 404, statusMessage: 'not_found'})
