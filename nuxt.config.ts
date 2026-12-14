@@ -1,8 +1,11 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 const isProd = process.env.NODE_ENV === 'production'
+const isGitHubPages = process.env.NITRO_PRESET === 'github_pages' || process.env.GITHUB_PAGES === '1'
 
 export default defineNuxtConfig({
     compatibilityDate: '2025-07-15',
+    // GitHub Pages is static-only; cabinet data stays in the browser.
+    ssr: !isGitHubPages,
     devtools: {enabled: !isProd},
 
     modules: [
@@ -40,6 +43,9 @@ export default defineNuxtConfig({
     },
 
     nitro: {
+        prerender: {
+            failOnError: false,
+        },
         routeRules: {
             '/**': {
                 headers: {
