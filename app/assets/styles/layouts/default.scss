@@ -7,6 +7,37 @@
     grid-template-columns: $sidebar-width minmax(0, 1fr);
     min-height: 100dvh;
 
+    @media screen {
+        isolation: isolate;
+        &::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 66% 80% at 2% 5%, var(--ambient-violet), transparent 90%),
+                radial-gradient(ellipse 63% 70% at 96% 12%, var(--ambient-blue), transparent 90%),
+                radial-gradient(ellipse 55% 60% at 72% 99%, var(--ambient-warm), transparent 92%),
+                var(--color-ground);
+        }
+        .app-sidebar, .app-topbar .find,
+        .today section, .today .shortcuts,
+        .page-calendar__board, .page-calendar__side, .page-orders__column,
+        .page-money__accounts, .page-money .flow, .page-money .receivables,
+        .page-estimate__total-card, .page-stock__side, .page-stock__jobbar,
+        .page-detail__hero, .settings-page__card {
+            @include frosted;
+        }
+        .page-clients__sheet, .page-money__ledger, .page-estimate__sheet,
+        .page-stock__list, .page-detail__panel {
+            @include frosted(var(--glass-bg-strong));
+        }
+        .app-topbar .find:hover { border-color: var(--color-accent-ring); }
+        .today .shift .agenda { background-color: color-mix(in srgb, var(--glass-bg) 80%, var(--ambient-blue)); }
+        .today .focus .summary { background: var(--glass-reflection); }
+    }
+
     &__main {
         display: flex;
         flex-direction: column;
@@ -27,6 +58,7 @@
 
     @media (max-width: $tablet) {
         grid-template-columns: minmax(0, 1fr);
+        .app-sidebar { background-color: var(--glass-bg-strong); }
 
         #{$self}__content {
             padding: 0 16px 100px;

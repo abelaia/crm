@@ -38,6 +38,7 @@
     }
 
     &__tab {
+        svg { display: block; }
         min-height: 2.2rem;
         padding: 0 0.85rem;
         border-radius: $radius-8;

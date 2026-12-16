@@ -54,10 +54,22 @@ function applyVoice() {
             </div>
         </section>
         <ShiftOverview />
-        <div class="shortcuts">
-            <button @click="ui.openClient()"><Glyph name="clients" />Добавить клиента</button>
-            <button @click="ui.openMoney()"><Glyph name="money" />Записать операцию</button>
-            <NuxtLink to="/app/estimate"><Glyph name="estimate" />Составить смету</NuxtLink>
+        <div class="shortcuts" role="group" aria-label="Быстрые действия">
+            <button type="button" aria-haspopup="dialog" @click="ui.openClient()">
+                <img src="/brand/actions/client.svg" alt="" width="28" height="28">
+                <span>Добавить клиента</span>
+                <Glyph name="plus" />
+            </button>
+            <button type="button" aria-haspopup="dialog" @click="ui.openMoney()">
+                <img src="/brand/actions/operation.svg" alt="" width="28" height="28">
+                <span>Записать операцию</span>
+                <Glyph name="plus" />
+            </button>
+            <NuxtLink to="/app/estimate">
+                <img src="/brand/actions/estimate.svg" alt="" width="28" height="28">
+                <span>Составить смету</span>
+                <Glyph name="up" />
+            </NuxtLink>
         </div>
         <form class="phrase" @submit.prevent="applyVoice">
             <input required aria-label="Описание заказа" v-model="voice" class="ui-field__control" placeholder="Запиши Андрея на пятницу к десяти…">

@@ -1,31 +1,38 @@
 @use '../shared' as *;
 
 .page-money {
-    $self: &;
 
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 18px;
 
-    &__note {
-        margin: 0;
-        font-size: var(--font-size-sm);
-        color: var(--color-muted);
-        line-height: var(--line-height-snug);
+    &__accounts {
+        padding: 20px;
+        border-radius: 16px;
+        font-size: 14px;
+        header, dl { display:flex; flex-wrap:wrap; gap:16px; }
+        header { align-items:center; justify-content:space-between; }
+        h2 { font-size:18px; font-weight:600; }
+        dl { margin:18px 0; }
+        dl div { flex:1 1 124px; }
+        dd { font-size:21px; font-weight:550; letter-spacing:-.03em; margin:4px 0 0; }
+        dt,p { color:var(--color-muted); font-size:13px; }
     }
 
     &__period {
+        max-width:100%;
+        align-self:flex-start;
         display: inline-flex;
         flex-wrap: wrap;
         gap: 0.35rem;
         padding: 0.25rem;
         border-radius: $radius-10;
-        background: var(--color-sheet);
+        background: color-mix(in srgb,var(--color-ink) 4%,transparent);
         border: 1px solid var(--color-line-soft);
 
         &-btn {
             height: 2rem;
-            padding: 0 0.85rem;
+            padding: 0 clamp(8px,1vw,14px);
             border: none;
             border-radius: $radius-8;
             background: transparent;
@@ -40,56 +47,9 @@
                 color: var(--color-ink);
             }
 
-            &_active {
-                background: var(--color-accent-soft);
-                color: var(--color-accent);
-            }
-        }
-    }
-
-    &__summary {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1rem;
-
-        &-cell {
-            padding: 1.25rem;
-            border-radius: $radius-14;
-            background: var(--color-sheet-raised);
-            border: 1px solid var(--color-line-soft);
-            box-shadow: $shadow-soft;
-
-            &_lead {
-                background:
-                    linear-gradient(
-                        145deg,
-                        color-mix(in srgb, var(--color-accent) 14%, var(--color-sheet-raised)),
-                        var(--color-sheet-raised)
-                    );
-                border-color: color-mix(in srgb, var(--color-accent) 22%, var(--color-line-soft));
-            }
-        }
-
-        &-label {
-            margin-bottom: 0.5rem;
-            font-size: var(--font-size-sm);
-            color: var(--color-muted);
-        }
-
-        &-value {
-            font-size: var(--font-size-2xl);
-            font-weight: 650;
-            letter-spacing: var(--letter-spacing-tight);
-            line-height: var(--line-height-tight);
-
-            @include tabular;
-
-            &_in {
-                color: var(--color-good);
-            }
-
-            &_out {
-                color: var(--color-bad);
+            &[aria-pressed=true] {
+                background: var(--color-ink);
+                color: var(--color-sheet);
             }
         }
     }
@@ -105,6 +65,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
+            flex-wrap: wrap;
             margin-bottom: 1rem;
         }
 
@@ -133,20 +94,9 @@
         }
 
         &-mark {
-            width: 0.55rem;
-            height: 0.55rem;
-            border-radius: 50%;
-            flex-shrink: 0;
-
-            &_in {
-                background: var(--color-good);
-                box-shadow: 0 0 0 4px var(--color-good-soft);
-            }
-
-            &_out {
-                background: var(--color-bad);
-                box-shadow: 0 0 0 4px var(--color-bad-soft);
-            }
+            width: 22px;
+            height: 22px;
+            color:var(--color-ink-soft);
         }
 
         &-body {
@@ -206,8 +156,10 @@
     }
 
     @media (max-width: $mobile) {
-        #{$self}__summary {
-            grid-template-columns: 1fr;
-        }
+        &__accounts, &__ledger { padding: 14px; }
+        &__period-btn { font-size: 13px; }
+        &__op { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:4px 10px; }
+        &__op-remove { grid-column:3; justify-self:end; }
+        &__op-label { overflow-wrap:anywhere; }
     }
 }

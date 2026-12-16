@@ -21,12 +21,50 @@
     .phrase input { flex: 1; min-width: 200px; }
     .phrase p { width: 100%; }
     .shortcuts {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-        > * { display: flex; align-items: center; gap: 14px; background: var(--color-sheet); padding: 15px 20px; border-radius: 16px; font-size: 15px; font-weight: 500; transition: background .2s; }
-        > *:hover { background: var(--color-line-soft); }
-        svg { width: 40px; height: 40px; padding: 10px; border-radius: 13px; color: var(--color-accent); background: var(--color-accent-mist); }
-        :nth-child(2) svg { color: var(--color-good); background: var(--color-good-soft); }
-        :nth-child(3) svg { color: var(--color-warn); background: var(--color-warn-soft); }
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 5px;
+        border-radius: 18px;
+
+        > * {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: clamp(9px, 1vw, 16px);
+            padding: 12px clamp(12px, 1.5vw, 24px);
+            border-radius: 13px;
+            font-size: clamp(15px, 1.15vw, 17px);
+            font-weight: 550;
+            letter-spacing: -.02em;
+            line-height: 1.25;
+            text-align: left;
+            text-wrap: balance;
+            transition: background-color .16s;
+        }
+        > * + *::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 1px;
+            background: var(--color-line);
+        }
+        img { width: 28px; height: 28px; flex: none; }
+        :root[data-theme='dark'] & img { filter: invert(1); }
+        svg {
+            margin-left: auto;
+            width: 20px;
+            height: 20px;
+            flex: none;
+            color: var(--color-muted);
+        }
+        > *:is(:hover, :focus-visible) {
+            background-color: var(--glass-bg-strong);
+            svg { color: var(--color-ink); }
+        }
+        > *:active { background-color: var(--color-accent-mist); }
+        @media (max-width: 1120px) { svg { display: none; } }
     }
     .suppliers .resource-links__group .resource-links__kind {
         background: linear-gradient(90deg, #090a0d 25%, transparent), url('/brand/leather.jpg') center / cover;
@@ -94,8 +132,16 @@
         .flow div { overflow-wrap: anywhere; border: 0; padding: 0; }
         .flow svg { display: none; }
         .flow span, .filters button { font-size: 12px; }
-        .shortcuts { gap: 6px; }
-        .shortcuts > * { flex-direction: column; text-align: center; gap: 7px; padding: 12px 4px; font-size: 12px; }
+        .shortcuts { padding: 3px; }
+        .shortcuts > * {
+            flex-direction: column;
+            text-align: center;
+            gap: 6px;
+            padding: 9px 2px 11px;
+            font-size: clamp(12px, 3.25vw, 15px);
+        }
+        .shortcuts img { width: 26px; height: 26px; }
+        .shortcuts span { max-width: 11ch; overflow-wrap: anywhere; }
         .state { display: none; }
         header h2 { font-size: 17px; }
         .filters button { padding: 9px 7px; }

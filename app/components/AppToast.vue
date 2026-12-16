@@ -12,7 +12,7 @@ const toast = useToastStore()
                 :class="`app-toast__item_${item.kind}`"
             >
                 <span>{{ item.message }}</span>
-                <button type="button" class="app-toast__close" @click="toast.dismiss(item.id)">×</button>
+                <button type="button" class="app-toast__close" aria-label="Закрыть уведомление" @click="toast.dismiss(item.id)"><Glyph name="close" /></button>
             </div>
         </transition-group>
     </div>

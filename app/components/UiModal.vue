@@ -33,7 +33,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
                         aria-label="Закрыть"
                         @click="emit('close')"
                     >
-                        ✕
+                        <Glyph name="close" />
                     </button>
                 </div>
                 <slot />

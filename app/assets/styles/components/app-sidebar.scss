@@ -17,6 +17,7 @@
         svg:last-child { margin-left: auto; width: 14px; }
     }
     nav { display: grid; gap: 3px; }
+    nav a.selected svg path[fill-opacity] { fill-opacity: .28; }
     nav a.selected { color: var(--color-accent); background: var(--color-accent-soft); font-weight: 600; }
     small { margin-left: auto; background: var(--color-ground); padding: 2px 8px; border-radius: 8px; }
     .local {

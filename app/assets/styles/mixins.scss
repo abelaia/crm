@@ -33,6 +33,22 @@
     -webkit-mask: url($path) center / contain no-repeat;
 }
 
+@mixin frosted($surface: var(--glass-bg)) {
+    background: var(--color-sheet);
+    border-color: var(--glass-border);
+    box-shadow: inset 0 0 0 1px var(--glass-border),
+        inset 0 2px 1px -1px var(--glass-shine), 0 6px 24px var(--glass-shadow);
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+        background: linear-gradient(125deg, var(--glass-reflection), transparent 55%), $surface;
+        -webkit-backdrop-filter: blur(20px) saturate(130%);
+        backdrop-filter: blur(20px) saturate(130%);
+    }
+    @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
 @mixin glass-panel($radius: $radius-20) {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);

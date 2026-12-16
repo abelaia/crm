@@ -150,9 +150,10 @@ function onKey(event: KeyboardEvent, id: string) {
                 <button
                     type="button"
                     class="page-calendar__tab"
+                    aria-label="Предыдущий период"
                     @click="nudge(view === 'month' ? -30 : view === 'week' ? -7 : -1)"
                 >
-                    ←
+                    <Glyph name="back" />
                 </button>
                 <button
                     type="button"
@@ -164,9 +165,10 @@ function onKey(event: KeyboardEvent, id: string) {
                 <button
                     type="button"
                     class="page-calendar__tab"
+                    aria-label="Следующий период"
                     @click="nudge(view === 'month' ? 30 : view === 'week' ? 7 : 1)"
                 >
-                    →
+                    <Glyph name="next" />
                 </button>
                 <input
                     v-model="day"
